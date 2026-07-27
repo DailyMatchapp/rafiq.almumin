@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SAMBADE | TV Dashboard</title>
-     <link rel="icon" type="image/png" href="https://i.ibb.co/Y4kPH1MD/television-icon-27.png" />
+    <title>SAMBADE | TV</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/Y4kPH1MD/television-icon-27.png" />
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --xbox-green: #eee;
-            --xbox-dark: #050a05;
-            --xbox-panel: rgba(10, 20, 10, 0.95);
-            --glow: 0 0 10px rgba(57, 255, 20, 0.5);
+            --xbox-green: #39ff14;
+            --accent-glow: rgba(57, 255, 20, 0.4);
+            --xbox-panel: rgba(10, 15, 12, 0.95);
+            --dark-bg-1: #03070a;
+            --dark-bg-2: #0a111a;
+            --dark-bg-3: #061912;
+            --dark-bg-4: #11081f;
         }
 
         * {
@@ -23,59 +26,62 @@
 
         body {
             margin: 0;
-            background-color: #000;
-            color: var(--xbox-green);
-            font-family: 'Share Tech Mono', monospace;
+            color: #eee;
+            font-family: 'Tajawal', 'Share Tech Mono', monospace;
             overflow: hidden;
             height: 100vh;
             display: flex;
             flex-direction: column;
+
+            /* خلفية ألوان داكنة وهادئة متدرجة ومتحركة */
+            background: linear-gradient(-45deg, var(--dark-bg-1), var(--dark-bg-2), var(--dark-bg-3), var(--dark-bg-4));
+            background-size: 400% 400%;
+            animation: calmGradient 18s ease infinite;
         }
 
-        /* --- BACKGROUND --- */
-        .bg-orb {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 100vw; height: 100vh;
-            background: radial-gradient(circle, #0f350f 0%, #000000 80%);
-            z-index: -2;
-            animation: pulse 8s infinite alternate;
+        @keyframes calmGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
+
+        /* --- SCANLINES & OVERLAY --- */
         .scanlines {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%);
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%);
             background-size: 100% 4px;
             pointer-events: none;
             z-index: 9999;
-            opacity: 0.2;
+            opacity: 0.25;
         }
-        @keyframes pulse { 0% { opacity: 0.8; } 100% { opacity: 1; } }
 
-        /* --- TV SPLIT CONTAINER --- */
+        /* --- TV SPLIT CONTAINER (DESKTOP / LARGE SCREENS) --- */
         #app {
             display: flex;
-            flex-direction: row; /* توزيع أفقي مخصص للشاشات الكبيرة والتلفزيون */
+            flex-direction: row;
             height: 100vh;
             width: 100vw;
             z-index: 10;
             overflow: hidden;
         }
 
-        /* العمود الأيسر: مشغل الفيديو بالكامل */
+        /* العمود الأيسر: مشغل الفيديو */
         #left-pane {
-            flex: 7; /* يستحوذ على 70% من مساحة الشاشة */
+            flex: 7;
             display: flex;
             flex-direction: column;
-            background: #000;
-            border-right: 2px solid rgba(57, 255, 20, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+            border-left: 1px solid rgba(57, 255, 20, 0.2);
             height: 100%;
         }
 
-        /* العمود الأيمن: قائمة القنوات والبحث والتبويبات */
+        /* العمود الأيمن: قائمة القنوات والبحث */
         #right-pane {
-            flex: 3; /* يستحوذ على 30% من مساحة الشاشة */
+            flex: 3;
             display: flex;
             flex-direction: column;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(5, 8, 10, 0.88);
+            backdrop-filter: blur(10px);
             height: 100%;
             overflow: hidden;
         }
@@ -101,7 +107,7 @@
         video { 
             width: 100%; 
             height: 100%; 
-            object-fit: fill; /* الحفاظ على نسبة العرض الأصلية 16:9 على التلفاز */
+            object-fit: fill;
         }
 
         .player-placeholder {
@@ -119,8 +125,8 @@
         }
 
         #info-title {
-            font-size: 1.3rem; /* تكبير الخط للتلفزيون */
-            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', 'Tajawal', sans-serif;
             white-space: nowrap; 
             overflow: hidden; 
             text-overflow: ellipsis; 
@@ -129,31 +135,32 @@
 
         #connection-status {
             color: #666; 
-            font-size: 0.9rem; 
+            font-size: 0.85rem; 
             white-space: nowrap;
             letter-spacing: 1px;
         }
 
-        /* تنسيقات الترويسة والبحث */
+        /* TABS & HEADER */
         header {
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.9);
-            border-bottom: 1px solid rgba(57, 255, 20, 0.3);
-            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 12px;
         }
 
         h1 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             margin: 0;
             display: flex; align-items: center; gap: 10px;
             color: #fff;
+            direction: ltr;
         }
         .logo-x {
-            width: 24px; height: 24px;
+            width: 22px; height: 22px;
             border: 2px solid var(--xbox-green);
             border-radius: 50%; position: relative;
         }
@@ -163,25 +170,49 @@
         }
         .logo-x::before { width: 70%; height: 2px; } .logo-x::after { height: 70%; width: 2px; }
 
-        .search-container { width: 100%; display: flex; }
+        /* حقل البحث مع زر المسح السريع */
+        .search-container { 
+            width: 100%; 
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
         #search-input {
             width: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid #333;
-            color: var(--xbox-green);
-            padding: 12px 15px;
-            font-family: 'Share Tech Mono';
-            font-size: 1.1rem; /* تكبير حقل البحث ليكون واضحاً عن بُعد */
-            border-radius: 6px;
+            background: rgba(15, 20, 25, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 10px 40px 10px 15px;
+            font-family: 'Tajawal', 'Share Tech Mono', sans-serif;
+            font-size: 1rem;
+            border-radius: 8px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: all 0.25s;
         }
         #search-input:focus {
             border-color: var(--xbox-green);
-            box-shadow: var(--glow);
+            box-shadow: 0 0 12px var(--accent-glow);
+            background: rgba(0, 0, 0, 0.85);
         }
 
-        /* تنسيقات قائمة القنوات والتبويبات */
+        .clear-search-btn {
+            position: absolute;
+            left: 12px;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+        .clear-search-btn:hover {
+            color: var(--xbox-green);
+        }
+
+        /* QANAT LIST & TABS */
         #list-section {
             flex: 1;
             display: flex;
@@ -189,79 +220,171 @@
             overflow: hidden;
         }
 
-        .list-tabs { display: flex; background: #000; }
+        .list-tabs { display: flex; background: rgba(0, 0, 0, 0.4); }
         .tab-btn {
-            flex: 1; padding: 15px;
-            background: transparent; color: #666;
+            flex: 1; padding: 12px;
+            background: transparent; color: #888;
             border: none; border-bottom: 2px solid transparent;
-            font-family: 'Orbitron'; font-size: 0.9rem;
+            font-family: 'Orbitron', 'Tajawal', sans-serif; font-size: 0.85rem;
             cursor: pointer; letter-spacing: 1px;
             transition: all 0.2s;
         }
         .tab-btn.active {
             color: var(--xbox-green); border-bottom-color: var(--xbox-green);
-            background: rgba(57, 255, 20, 0.1);
+            background: rgba(57, 255, 20, 0.08);
+            font-weight: bold;
         }
 
         #channel-list {
             flex: 1;
             overflow-y: auto;
             padding: 0; margin: 0; list-style: none;
+            scroll-behavior: smooth;
         }
 
-        /* تحسين مسافات وحجم عناصر القنوات لتناسب المشاهدة من مسافة البعيدة */
         .channel-item {
-            padding: 15px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex; align-items: center; gap: 15px;
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex; align-items: center; gap: 12px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background 0.15s ease;
         }
         .channel-item:hover { 
-            background: rgba(57, 255, 20, 0.1); 
+            background: rgba(57, 255, 20, 0.08); 
         }
         .channel-item.active {
-            background: rgba(57, 255, 20, 0.2);
-            border-left: 4px solid var(--xbox-green);
+            background: rgba(57, 255, 20, 0.18);
+            border-right: 4px solid var(--xbox-green);
         }
         .channel-logo {
-            width: 44px; height: 44px; object-fit: contain;
-            background: #111; border-radius: 6px; flex-shrink: 0;
+            width: 40px; height: 40px; object-fit: contain;
+            background: rgba(0,0,0,0.5); border-radius: 6px; flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
-        .channel-info div:first-child { font-weight: bold; font-size: 1.1rem; margin-bottom: 4px; }
-        .channel-info div:last-child { font-size: 0.8rem; color: #888; }
+        .channel-info { overflow: hidden; }
+        .channel-info div:first-child { font-weight: bold; font-size: 0.95rem; margin-bottom: 3px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .channel-info div:last-child { font-size: 0.75rem; color: #888; }
 
         .load-more {
-            width: 100%; padding: 20px; background: transparent;
-            color: var(--xbox-green); border: none; font-family: 'Share Tech Mono';
-            font-size: 1rem; cursor: pointer;
+            width: 100%; padding: 15px; background: rgba(0,0,0,0.3);
+            color: var(--xbox-green); border: none; font-family: 'Tajawal', 'Share Tech Mono';
+            font-size: 0.95rem; cursor: pointer; transition: background 0.2s;
+        }
+        .load-more:hover { background: rgba(57, 255, 20, 0.1); }
+
+        /* BAR BOTTOM MOBILE SWITCHER (الموبايل فقط) */
+        .mobile-nav-bar {
+            display: none;
         }
 
-        /* LOADING */
+        /* LOADING OVERLAY */
         #loading-overlay {
-            position: fixed; inset: 0; background: #000; z-index: 10000;
+            position: fixed; inset: 0; background: #03070a; z-index: 10000;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
         .spinner {
-            width: 60px; height: 60px; border: 5px solid #111;
-            border-top: 5px solid var(--xbox-green); border-radius: 50%;
+            width: 50px; height: 50px; border: 4px solid #111;
+            border-top: 4px solid var(--xbox-green); border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+
+        /* =========================================================
+           تصميمين مخصصين للهواتف والشاشات الصغيرة (Mobile Responsive)
+           ========================================================= */
+        @media (max-width: 900px) {
+            #app {
+                flex-direction: column;
+                height: 100vh;
+                height: 100dvh; /* لدعم متصفحات الموبايل الحديثة */
+            }
+
+            /* النمط الأول: المشغل يثبت بالأعلى بنسبة 16:9 والقائمة تحت */
+            #left-pane {
+                flex: none;
+                width: 100%;
+                height: auto;
+                border-left: none;
+                border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+                z-index: 20;
+            }
+
+            .player-wrapper {
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                height: auto;
+            }
+
+            #right-pane {
+                flex: 1;
+                width: 100%;
+                height: 100%;
+            }
+
+            header {
+                padding: 10px 15px;
+                gap: 8px;
+            }
+
+            h1 { font-size: 1.1rem; }
+            #search-input { font-size: 0.9rem; padding: 8px 35px 8px 12px; }
+
+            .channel-item { padding: 10px 14px; }
+            .channel-logo { width: 36px; height: 36px; }
+
+            /* النمط الثاني (تبديل التبويبات بالأسفل في الموبايل لتجربة تطبيق كاملة): */
+            body.mobile-mode-switch #left-pane.hidden-mobile {
+                display: none !important;
+            }
+            body.mobile-mode-switch #right-pane.hidden-mobile {
+                display: none !important;
+            }
+
+            .mobile-nav-bar {
+                display: flex;
+                height: 50px;
+                background: #000;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 100;
+            }
+            .mobile-nav-btn {
+                flex: 1;
+                background: transparent;
+                border: none;
+                color: #777;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 0.75rem;
+                font-family: 'Tajawal', sans-serif;
+                cursor: pointer;
+            }
+            .mobile-nav-btn.active {
+                color: var(--xbox-green);
+                background: rgba(57, 255, 20, 0.05);
+            }
+            .mobile-nav-btn i {
+                font-size: 1rem;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="bg-orb"></div>
     <div class="scanlines"></div>
 
+    <!-- شاشة التحميل -->
     <div id="loading-overlay">
         <div class="spinner"></div>
-        <div style="margin-top: 20px; font-size: 1rem; letter-spacing: 3px; font-family: 'Orbitron';">TV SYSTEM BOOT</div>
+        <div style="margin-top: 20px; font-size: 0.95rem; letter-spacing: 2px; font-family: 'Orbitron'; color: var(--xbox-green);">TV SYSTEM BOOTING...</div>
     </div>
 
+    <!-- الحاوية الرئيسية -->
     <div id="app">
-        <!-- القسم الأيسر: المشغل فقط -->
+        <!-- القسم الأيسر: المشغل -->
         <div id="left-pane">
             <section id="player-section">
                 <div class="player-wrapper">
@@ -269,7 +392,7 @@
                     <video id="video-player" controls crossorigin="anonymous" playsinline></video>
                 </div>
                 <div class="player-controls">
-                    <div style="overflow: hidden; margin-right: 15px; flex: 1;">
+                    <div style="overflow: hidden; margin-left: 15px; flex: 1;">
                         <div id="info-title">NO SIGNAL</div>
                     </div>
                     <div id="connection-status">IDLE</div>
@@ -280,288 +403,119 @@
         <!-- القسم الأيمن: الترويسة وقائمة القنوات -->
         <div id="right-pane">
             <header>
-                <h1><div class="logo-x"></div> SAMBADE-TV</h1>
+                <h1><i class="fa-solid fa-tv" style="color: var(--xbox-green); font-size: 1.3rem;"></i> MUSTAPHA TV</h1>
                 <div class="search-container">
-                    <input type="text" id="search-input" placeholder="SEARCH FREQUENCY..." autocomplete="off">
+                    <input type="text" id="search-input" placeholder="بحث عن قناة أو تردد..." autocomplete="off">
+                    <button class="clear-search-btn" id="clear-search" title="مسح البحث">
+                        <i class="fas fa-times"></i>
+                    </button>
                 </div>
             </header>
 
             <section id="list-section">
                 <div class="list-tabs">
-                    <button class="tab-btn active" id="btn-all" onclick="applyFilter('all')">ALL</button>
-                    <button class="tab-btn" id="btn-suggestions" onclick="applyFilter('suggestions')">SUGGESTIONS</button>
+                    <button class="tab-btn active" id="btn-all" onclick="applyFilter('all')">الكل (ALL)</button>
+                    <button class="tab-btn" id="btn-suggestions" onclick="applyFilter('suggestions')">رياضة ومقترحات</button>
                 </div>
-                <div style="padding: 10px 20px; font-size: 0.8rem; color: #555; background: #0a0a0a; border-bottom: 1px solid #111;">
-                    AVAILABLE STREAMS: <span id="channel-count">0</span>
+                <div style="padding: 8px 18px; font-size: 0.75rem; color: #777; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    البث المتاح: <span id="channel-count" style="color: var(--xbox-green); font-weight: bold;">0</span>
                 </div>
                 <ul id="channel-list">
-                    <!-- Channels populated by JS -->
+                    <!-- القنوات تُجلب عبر JS -->
                 </ul>
             </section>
         </div>
     </div>
 
+    <!-- شريط التنقل السفلي المخصص للهواتف (النمط الثاني للموبايل) -->
+    <div class="mobile-nav-bar">
+        <button class="mobile-nav-btn active" id="mob-btn-player" onclick="switchMobileView('player')">
+            <i class="fas fa-tv"></i>
+            <span>المشغل</span>
+        </button>
+        <button class="mobile-nav-btn" id="mob-btn-channels" onclick="switchMobileView('channels')">
+            <i class="fas fa-list"></i>
+            <span>القنوات</span>
+        </button>
+    </div>
+
     <script>
         const M3U_URL = 'https://iptv-org.github.io/iptv/index.m3u';
-        const PAGE_SIZE = 50;
+        const PAGE_SIZE = 60;
         
-        // قائمة الاقتراحات المطلوبة
+        // قائمة القنوات المقترحة الرياضية المحدثة
         const SUGGESTED_NAMES_RAW = [
-            "ABC 7 Denver CO (KMGH) (720p)",
-            "AfroLandTV (1080p)",
-            "AFV (720p)",
-            "AFV en Español (720p) [Not 24/7]",
-            "AMC Absolute Reality",
-            "AMC East (1080p)",
-            "Antenna TV",
-            "Aspire",
-            "Aspire TV Life (720p)",
-            "AWE (720p)",
-            "AWE Encore (720p) [Geo-blocked]",
-            "Awesome TV [Geo-blocked]",
-            "BBC Four (540p) [Geo-blocked]",
-            "BBC Four UK HD",
-            "BBC Four/CBeebies (1080p)",
-            "BBC Three HD (720p)",
-            "BBC Two HD (1080p)",
-            "BET East",
-            "BHTV (1080p)",
-            "Bolton Community Voice Channel (CVC) Education (Bolton CT) (480p)",
-            "Bolton Community Voice Channel (CVC) Government (Bolton CT) (480p)",
-            "Bolton Community Voice Channel (CVC) Public (Bolton CT) (480p)",
-            "Bravo East",
-            "BX Inspire (720p)",
-            "Camera Smile (480p)",
-            "Canal DTV (720p)",
-            "Cananga TV (720p)",
-            "CBC Calgary (CBRT-DT) (720p) [Geo-blocked]",
-            "CBC Edmonton (CBXT-DT) (720p) [Geo-blocked]",
-            "CBC Manitoba (CBWT-DT) (720p) [Geo-blocked]",
-            "CBC New Brunswick (CBAT-DT) (720p) [Geo-blocked]",
-            "CBC News Explore (1080p) [Geo-blocked]",
-            "CBC North (CFYK-DT) (720p) [Geo-blocked]",
-            "CBC Nova Scotia (CBHT-DT) (720p) [Geo-blocked]",
-            "CBC Ottawa (CBOT-DT) (720p) [Geo-blocked]",
-            "CBC Prince Edward Island (CBCT-DT) (720p) [Geo-blocked]",
-            "CBC Saskatchewan (CBKT-DT) (720p) [Geo-blocked]",
-            "CBC Toronto (CBLT-DT) (720p) [Geo-blocked]",
-            "CBC Vancouver (CBUT-DT) (720p) [Geo-blocked]",
-            "CBC Windsor (CBET-DT) (720p) [Geo-blocked]",
-            "Channel 4 UK HD (1080p)",
-            "Channel 5 HD (1080p)",
-            "Channel 44 (480p)",
-            "Class CNBC",
-            "CNBC (720p)",
-            "CNBC Africa (480p)",
-            "CNBC Arabiya (1080p)",
-            "CNBC Asia (576p) [Geo-blocked]",
-            "CNBC Bajar (504p) [Geo-blocked]",
-            "CNBC Europe HD (1080p)",
-            "CNBC Indonesia (720p)",
-            "CNBC MGL (720p)",
-            "CNBC TV18 (1080p)",
-            "CNBC World",
-            "CNBC-e",
-            "CoastTV NBC (WRDE-LD) (720p) [Not 24/7]",
-            "Comedy Central (720p)",
-            "Comedy Central HD (1080p)",
-            "Comet (1080p)",
-            "Coral TV (480p)",
-            "Cozi TV",
-            "Disney Junior East",
-            "Dr G Medical Examiner",
-            "Drita TV",
-            "Dry Bar Comedy (720p)",
-            "DTV",
-            "DTV Den Bosch (1080p)",
-            "DTV Maashorst (1080p)",
-            "DTV Oss & Bernheze (1080p)",
-            "dTVi",
-            "E! East",
-            "Fail Army",
-            "Feva TV (1080p)",
-            "Ficom Channel (720p)",
-            "Fidele TV (480p)",
-            "Fox (720p)",
-            "Freebie TV (720p) [Not 24/7]",
-            "FXX East",
-            "FYI East",
-            "Game One (1080p)",
-            "GH Canada TV",
-            "GlobalWorldTV (720p)",
-            "Grit (720p)",
-            "Grit Xtra (1080p)",
-            "Hotel Inspector (1080p)",
-            "ICI Montreal (720p)",
-            "IDTV (720p) [Not 24/7]",
-            "INSP",
-            "Inspira TV (720p) [Not 24/7]",
-            "ION Plus (1080p)",
-            "ION TV East",
-            "ITV3 (1080p)",
-            "ITV4 (1080p)",
-            "Jacksonville Onslow Government Television (G10TV) (Jacksonville NC) (1080p)",
-            "Just For Laughs Gags (720p)",
-            "KCWE-DT1 (720p)",
-            "KMCT-DT1 (720p)",
-            "KNBC-DT1 (1080p)",
-            "KOMU-DT3 (720p)",
-            "KPXE-DT1 (720p)",
-            "KRAL Pop TV (720p)",
-            "KRIV-DT1 (1080p)",
-            "KSAZ-DT1 (1080p)",
-            "KTOO 360TV 3 (FNX)",
-            "KTVO-DT3 (720p)",
-            "Lakewood CityTV",
-            "Lakewood CityTV (720p)",
-            "LiveNOW from FOX (720p) [Geo-blocked]",
-            "Lone Star",
-            "Lone Star (1080p)",
-            "MDTV (1080p)",
-            "MERU TV (720p) [Not 24/7]",
-            "MeTV",
-            "Mijas 3.40TV (720p)",
-            "MTV2 (720p)",
-            "MTV East",
-            "National Geographic (1080p) [Geo-blocked]",
-            "National Geographic Abu Dhabi HD (1080p)",
-            "National Geographic East",
-            "National Geographic HD East (720p) [Not 24/7]",
-            "National Geographic Latin America",
-            "National Geographic Wild (1080p) [Geo-blocked]",
-            "National Geographic Wild East",
-            "National Geographic Wild HD East (720p) [Not 24/7]",
-            "NBC",
-            "NBC 1",
-            "NBC 2",
-            "NBC 2 Orlando FL (WESH) (720p)",
-            "NBC 2 Tulsa OK (KJRH) (720p)",
-            "NBC 3 (480p)",
-            "NBC 3 Sacramento CA (KCRA) (720p)",
-            "NBC 4 Greenville SC (WYFF) (720p)",
-            "NBC 4 Milwaukee WI (WTMJ) (720p)",
-            "NBC 4 Washington DC (WRC) [Geo-blocked]",
-            "NBC 5 Cincinnati OH (WLWT) (720p)",
-            "NBC 5 Colorado Springs CO (KOAA) (720p)",
-            "NBC 5 Dallas-Fort Worth TX (KXAS) [Geo-blocked]",
-            "NBC 5 Plattsburgh NY (WPTZ) (720p)",
-            "NBC 6 New Orleans LA (WDSU) (720p)",
-            "NBC 8 Lancaster PA (WGAL) (720p)",
-            "NBC 8 Lima OH (WLIO-DT1) (720p) [Not 24/7]",
-            "NBC 8 Salinas CA (KSBW) (720p)",
-            "NBC 10 Boston NH (WBTS) [Geo-blocked]",
-            "NBC 10 Providence MA (1080p)",
-            "NBC 11 Baltimore MD (WBAL) (720p)",
-            "NBC 11 San Jose CA (KNTV) [Geo-blocked]",
-            "NBC 12 Helena MT (KTVH) (720p)",
-            "NBC 12 Winston-Salem NC (WXII) (720p)",
-            "NBC 13 Birmingham Al (WVTM) (720p)",
-            "NBC 18 Lexington KY (WLEX) (720p)",
-            "NBC 26 Green Bay WI (WGBA-DT1) (720p)",
-            "NBC 30 West Hartford CT (WVIT) [Geo-blocked]",
-            "NBC Boston News",
-            "NBC Chicago News",
-            "NBC Chicago WMAQ-DT1",
-            "NBC Comedy Vault",
-            "NBC Connecticut News",
-            "NBC Dallas Fortworth News",
-            "NBC Los Angeles News",
-            "NBC New York News",
-            "NBC News NOW (1080p)",
-            "NBC Philadelphia News",
-            "NBC San Diego News",
-            "NBC San Francisco News",
-            "NBC South Florida News",
-            "NBC Sports",
-            "NBC Sports Bay Area (720p) [Not 24/7]",
-            "NBC Sports Boston (1080p) [Not 24/7]",
-            "NBC Sports Philadelphia (720p) [Not 24/7]",
-            "NBC TV (1080p) [Not 24/7]",
-            "NBC Washington News",
-            "NBC West (San Diego) (1080p) [Not 24/7]",
-            "NBCLX",
-            "NBCU Telemundo Florida",
-            "NBCU Telemundo North East",
-            "NBCU Telemundo Texas",
-            "NBCU Telemundo West",
-            "NDTV 24X7 (480p) [Not 24/7]",
-            "NDTV Good Times (1080p)",
-            "NDTV India (480p) [Not 24/7]",
-            "NDTV LANKA (1080p)",
-            "NDTV Profit (480p) [Not 24/7]",
-            "Newfoundland Television (480p)",
-            "Nick/Comedy Central +1 HD (1080p)",
-            "Ontario Public Access Channel (360p)",
-            "Oxygen East",
-            "People Are Awesome",
-            "People Are Awesome (720p)",
-            "Pet Club TV (1080p)",
-            "Pluto TV Comedy Central Latino (720p)",
-            "Pop TV",
-            "Popstar! TV (1080p) [Not 24/7]",
-            "PRIDEtv LATAM (1080p)",
-            "Pro100TV",
-            "RecordTV Europa (720p) [Geo-blocked]",
-            "Roar (1080p)",
-            "Showtime 2 East",
-            "Showtime East",
-            "Showtime Next East",
-            "Showtime West (1080p)",
-            "Showtime Women East",
-            "Syfy East",
-            "Talkin Live Classics TV (480p)",
-            "TBN Inspire",
-            "TDtv (720p)",
-            "The Explorers",
-            "The Hotel Inspector (1080p)",
-            "The Nest",
-            "Timeline (720p)",
-            "Turismo RDTV (720p)",
-            "TV Land",
-            "TVRI North Sulawesi (1080p)",
-            "TVRI Sulawesi Barat (720p)",
-            "TVRI Sulawesi Selatan (480p)",
-            "TVRI Sulawesi Tengah (720p)",
-            "TVRI Sulawesi Tenggara (480p)",
-            "TVS Vintage Network (360p)",
-            "TVS Western Movie (270p)",
-            "Undercover Boss (720p)",
-            "VH1 East",
-            "Viasat Explore",
-            "Viasat Explore Classic",
-            "Vision Plus TV (1080i)",
-            "Vizion Plus (1080p)",
-            "West Hollywood WeHoTV (West Hollywood CA) (360p)",
-            "Wipeout Xtra (1080p)",
-            "WNBC-DT1 (1080p)",
-            "WPIX-DT1",
-            "Xplore",
-            "XPTV2 (720p)",
-            "YTA TV",
-            "Bounce",
-            "Buzzr",
-            "FilmRise Classic TV",
-            "Alter",
-            "The Pet Collective",
-            "Story Television",
-            "Lifetime East",
-            "Paramount Network",
-            "Reelz",
-            "Sundance TV",
-            "Ovation",
-            "Smithsonian Channel",
-            "Fuse",
-            "MTV Classic",
-            "BET Her",
-            "TV One",
-            "Cleo TV",
-            "Tastemade",
-            "Revolt",
-            "MUCH",
-            "Sony Channel",
-            "Family Channel",
-            "Syfy",
-            "FX"
+            "30A Golf Kingdom (720p)", "A Spor (1080p)", "ACCDN (1080p)", "ACI Sport TV (1080p)", "Adjarasport 1",
+            "ADO TV (720p)", "Africa 24 Sport (1080p)", "Al Iraqia Sport (720p)", "Alfa Sport (1080p) [Not 24/7]",
+            "Alkass Five (1080p)", "Alkass Four (1080p)", "Alkass One (1080p)", "Alkass Seven (1080p)", "Alkass SHOOF (1080p)",
+            "Alkass SHOOF 2 (1080p)", "Alkass Six (1080p)", "Alkass Three (1080p)", "Alkass Two (1080p)", "AntenaSport",
+            "Arena Fight (1080p)", "Arena Sport 1 (1080p)", "Arena Sport 1 (720p)", "Arena Sport 1", "Arena Sport 1 Premium (720p)",
+            "Arena Sport 2 (1080p)", "Arena Sport 2 (720p)", "Arena Sport 2", "Arena Sport 2 Premium (1080p)", "Arena Sport 3 (720p)",
+            "Arena Sport 3 (1080p)", "Arena Sport 3 Premium (1080p)", "Arena Sport 4 (1080p)", "Arena Sport 4 Premium (1080p)",
+            "Arena Sport 5 (720p)", "Arena Sport 5 (1080p)", "Arena Sport 5 BH (1080p)", "Arena Sport 5 Premium", "Arena Sport 6 (720p)",
+            "Arena Sport 6 (1080p)", "Arena Sport 7 (720p)", "Arena Sport 8 (1080p)", "Arena Sport 8 (720p)", "Arena Sport 9 (1080p)",
+            "Arena Sport 9 (720p)", "Arena Sport 10 (720p)", "Arena Sport Adrenalin (1080p)", "Arena Sport Premium 1 BH (1080p)",
+            "Arena Sport Premium 2 BH (720p)", "Arena Sport Premium 3 BH (720p)", "Arena Sport Tenis (720p)", "Arryadia (720p)",
+            "Arryadia (480p)", "Arryadia HD 1 (1080p)", "Arryadia HD 2 (1080p)", "Arryadia HD 3 (1080p)", "Arryadia HD TNT (1080p)",
+            "AS3 Sport TV (1080p)", "ATG Live (720p)", "Auto Motor Sport", "Awapa Sports TV (1080p) [Not 24/7]", "Bahrain Sports 1 (720p) [Not 24/7]",
+            "Bahrain Sports 2 (720p) [Not 24/7]", "Barca TV", "beIN Sports en Espanol (1080p) [Not 24/7]", "beIN Sports Haber (720p)",
+            "beIN SPORTS XTRA (1080p)", "beIN Sports XTRA en Espanol (1080p)", "beIN SPORTS Xtra en Español (1080p)", "BEK TV Sports West (720p)",
+            "Belarus-5 (1080p) [Not 24/7]", "Bellator MMA", "Billiard TV (1080p) [Geo-blocked]", "Brøndby TV", "Canal do Inter (720p) [Not 24/7]",
+            "Canal Showsport (720p)", "Canal+ Sport 360", "CazeTV (1080i)", "CBC Sport HD [Geo-blocked]", "CBS Sports Golazo Network (720p)",
+            "CBS Sports HQ (1080p) [Geo-blocked]", "CBS Sports Network USA (1080p)", "Claro Sports (720p)", "ColimdoT TV (720p)",
+            "Cricket Gold (1080p)", "CRTV (720p)", "DAZN Combat (684p)", "DAZN Darts x Pluto TV", "DAZN Handball x Pluto TV",
+            "DAZN Heldinnen x Pluto TV", "DD Sports SD (1080p)", "DeporTV (1080p)", "Digi Sport 1 (720p)", "Digi Sport 2 (720p)",
+            "Digi Sport 3 (720p)", "Digi Sport 4 (720p)", "DraftKings Network (1080p)", "DSports (1080p)", "DSports 2 (1080p)",
+            "DSports Uruguay", "DSports+ (720p)", "Dyn Sport Mix (720p)", "EchoSports (720p)", "EDGEsport (576p)", "El-Heddaf TV (1080i)",
+            "Equidia (1080p)", "ESPN8 The Ocho (1080p)", "Esport3 (1080p) [Not 24/7]", "Esport3 (1080p) [Geo-blocked]", "eSports Max TV",
+            "F1 Channel (1080p) [Geo-blocked]", "Fast&FunBox", "FCK Løvinderne", "FIFA+ (720p)", "FIFA+ French (720p)", "FIFA+ German (720p)",
+            "FIFA+ Hispanic America (720p)", "FIFA+ Italy (720p)", "FIFA+ Portuguese (720p)", "FIFA+ Spain (720p)", "FIFA+ United States (720p)",
+            "FIFA+ Women (720p)", "Fight Network (1080p)", "FightBox", "FITE 24/7 (1080p)", "FloHockey 24/7 (1080p)", "FloRacing 24/7 (1080p)",
+            "Fox Deportes (1280p)", "Fox Soccer Plus (720p)", "FOX Sports (1080p)", "FOX Sports (1080p) [Geo-blocked]", "Fox Sports (720p)",
+            "Fox Sports 2", "FTF Sports (720p)", "FTV (720p)", "fubo Sports Network (1080p)", "Fuel TV (1080p)", "FUEL TV (1080p)",
+            "Futbol (1080p)", "Game+ (720p)", "ge Fast (1080p)", "GEM Fit", "GEM Sport", "GLORY Kickboxing (720p)", "Gol Classics (1080p)",
+            "Golazo Network (720p)", "Golf Channel", "Golf Channel (1080p)", "Hard Knocks (1080p)", "Horse TV (720p)", "HTSpor TV (1080p)",
+            "HTV Thể thao (1080p) [Geo-blocked]", "INTROUBLE (1080p)", "IRIB3", "ITV Deportes (720p)", "K19", "KCMN-LD6 (1080p)",
+            "Kozoom TV (1080p)", "KSA Sports 1 (1080p)", "KSA Sports 2 (1080p)", "KSA Sports 3 (1080p)", "KTV Sport (1080p)",
+            "KTV Sport Plus (1080p)", "L'Equipe (1080p)", "Lacrosse TV (720p)", "Leaderboard Sports News (1080p)", "Lucha Libre AAA",
+            "M Sports (1080p)", "MadeinBO TV (1080p)", "Marquee Sports Network (1080p)", "MAX Sports", "MLB Channel (1080p) [Geo-blocked]",
+            "MLB Network (1080p)", "MMA TV.com (1080p)", "MNB Sport (1080p)", "Monster Jam (720p)", "Monterrico TV", "More Than Sports TV (1080p)",
+            "MSG Plus (720p)", "MSG SportsZone (720p)", "MTRSPT1 (1080p)", "Multivisión Sports (720p) [Not 24/7]", "MUTV (720p)",
+            "N Sports (1080p)", "Nautical Channel (720p)", "NBA TV (1080p)", "NBA TV Canada (720p)", "NBC Sports NOW (1080p)",
+            "NFL Channel (1080p) [Geo-blocked]", "NHL Network (1080p)", "NHRA TV (1080p)", "Olympics Channel (1080p) [Geo-blocked]",
+            "Oman Sports TV (1080p) [Not 24/7]", "One Sports (576p)", "Overtime (1080p)", "Pac 12 Insider (1080p)", "PBR RidePass (720p)",
+            "Persiana Fight", "PFL MMA (720p)", "PGA Tour (1080p)", "PK Sports (720p)", "Pluto TV Competition", "Pluto TV Deportes",
+            "Pluto TV E-Sports", "Pluto TV Esportes", "Pluto TV Fishing", "Pluto TV Fútbol", "Pluto TV Håndbold Highlights",
+            "Pluto TV Håndbold Live", "Pluto TV Handboll Highlights", "Pluto TV Handboll Live", "Pluto TV Snooker 900 (720p)",
+            "Pluto TV Snooker 900", "Pluto TV Sport", "Poker Go (1080p)", "Premier Sports (1080p)", "Premier Sports 1", "Premier Sports 2 (1080p)",
+            "Premiere FC 1", "Premiere FC 2", "Premiere FC 3", "Premiere FC 4", "Premiere FC 5", "Premiere FC 6", "Premiere FC 7",
+            "Premiere FC 8", "Prima 4K (720p)", "Prima Sport 5 (1080p)", "Prime (1080p)", "PRO Sport International", "QazSport (480p) [Geo-blocked]",
+            "RACER International (1080p)", "Racer Network (1080p)", "Racer Select (1080p)", "Racing.com (720p)", "Radio Turrialba TV Sports (720p)",
+            "Rally TV (1080p)", "Real Madrid TV English [Geo-blocked]", "Realitatea Sportiva (720p)", "Realmadrid TV (720p)",
+            "Red Bull TV (1080p)", "Red Bull TV AU (1080p)", "Red Bull TV BR (1080p)", "Red Bull TV DE (1080p)", "Red Bull TV ES (1080p)",
+            "Red Bull TV UK (1080p)", "Red Bull TV US (1080p)", "Retake E-sport Live (720p)", "Retake E-sport Live", "Rev'n Action (720p)",
+            "Right Now Tv (720p)", "Roku Sports Channel (1080p)", "S Sport", "S Sport 2", "San Marino RTV Sport (720p)", "Sharjah Sports (1080p) [Geo-blocked]",
+            "Shooting Sports Life (1080p)", "Sin Po TV", "SKI TV (1080p) [Not 24/7]", "Sky Racing 1 (720p)", "Sky Racing 2 (720p)",
+            "Sky Sports Cricket HD (1080p)", "Sky Sports F1 (1080p)", "Sky Sports Football (1080p)", "Sky Sports Golf HD (1080p)",
+            "Sky Sports Main Event HD (1080p)", "Sky Thoroughbred Central (720p) [Geo-blocked]", "Slopes TV (720p)", "SOS Kanal Plus (720p)",
+            "Speed Sport 1 (1080p)", "Sport", "Sport Extra (1080p)", "Sport Fishing TV (1080p)", "Sportitalia (1080p)", "Sportitalia 24 (720p) [Geo-blocked]",
+            "Sportitalia Live 24", "Sportitalia Motori (720p) [Geo-blocked]", "Sportitalia Solocalcio (1080p)", "Sportivnyy (1080p)",
+            "Sportoutdoor.tv", "Sports First (1080p)", "Sports First TV (1080p)", "Sports TV (720p) [Geo-blocked]", "SportsGrid (1080p)",
+            "SporTV (1280p)", "SporTV 2 (1280p)", "SporTV 2 Alternativo (720p)", "SporTV 3 (1080p)", "SporTV Alternativo (720p)", "Sporty TV",
+            "Sqala TV (720p)", "Stadium (720p)", "Star Sports 1 (720p)", "Star Sports 2 HD (720p)", "Strongman (720p)", "Strongman Champions League (720p)",
+            "SuperTennis (1080p)", "Swerve Combat (1080p)", "T Sports (720p)", "T Sports 7", "Tabii Spor 6 (720p) [Geo-blocked]", "talkSPORT (1080p)",
+            "TDM Sports Ch. 93 (720p)", "Tele Rebelde (480p) [Not 24/7]", "Teledeporte (720p) [Geo-blocked]", "Teletrak (720p)", "Tennis Channel (1080p)",
+            "TennisChannel 2 (720p)", "The Cycling Channel", "Tigo Sports (1080p)", "Tigo Sports (720p) [Geo-blocked]", "Tigo Sports (720p)",
+            "Tigo Sports TV El Salvador (720p) [Geo-blocked]", "TJK TV (1080p)", "TJK TV 2 (1080p) [Not 24/7]", "TNC Sports (1080p)",
+            "Tour Spot TV (1280p) [Not 24/7]", "TR Sport (480p)", "Trace Sport Stars (Australia) (1080p)", "Trace Sport Stars Russia (720p)",
+            "Trace Sport Stars SD", "TRT Spor (1080p) [Geo-blocked]", "TRT Spor Yildiz (1080p) [Geo-blocked]", "TSN The Ocho (1080p)",
+            "Turf Movil (720p)", "Türkmenistan Sport (406p) [Not 24/7]", "TV Cuatro 4.3 (1080p)", "TVMsport+ (1080p)", "TVR Sport",
+            "TVRI Sport (720p)", "TVS Bowling Network (720p)", "TVS Boxing (360p)", "TVS Classic Sports (360p)", "TVS Sports (720p) [Not 24/7]",
+            "TVS Sports Bureau (720p)", "TVS Turbo (360p)", "TVS Women Sports (720p)", "Unbeaten (1080p)", "Varzesh TV",
+            "Viaplay TV (Finland) (720p) [Not 24/7]", "VITAL Drive", "VSBet HD (1080p)", "VTV6 (1080p)", "W14DK-D 14.5 All Sports Television Network",
+            "Willow Sports (1080p)", "Women's Sports Network (1080p)", "World of Freesports (1080p)", "World Poker Tour", "World Poker Tour (1080p)",
+            "XFC TV (720p)", "Xtrem Sports (1080p)", "Yahoo! Sports Network (1080p)", "Астрахань.Ru Sport (720p)", "Беларусь 5 Интернет (1080p) [Not 24/7]",
+            "СТАРТ Триумф", "УТРК Спорт (480p) [Not 24/7]"
         ];
         
         const SUGGESTED_SET = new Set(SUGGESTED_NAMES_RAW);
@@ -572,31 +526,31 @@
         const video = document.getElementById('video-player');
         const channelListEl = document.getElementById('channel-list');
         const loadingOverlay = document.getElementById('loading-overlay');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
         
         window.onload = fetchChannels;
 
         async function fetchChannels() {
             try {
                 const res = await fetch(M3U_URL);
-                if (!res.ok) throw new Error("Failed");
+                if (!res.ok) throw new Error("فشل التحميل");
                 const text = await res.text();
                 
                 const lines = text.split('\n');
                 let currentCh = {};
                 
+                // معالجة فائقة السرعة
                 for (let i = 0; i < lines.length; i++) {
                     let line = lines[i].trim();
                     if (line.startsWith('#EXTINF:')) {
-                        const info = line.substring(8);
-                        const parts = info.split(',');
+                        const commaIndex = line.lastIndexOf(',');
                         currentCh = {
-                            name: parts[parts.length - 1].trim(),
-                            logo: (line.match(/tvg-logo="([^"]*)"/) || [])[1],
-                            group: (line.match(/group-title="([^"]*)"/) || [])[1] || 'Uncategorized',
-                            lang: (line.match(/tvg-language="([^"]*)"/) || [])[1] || '',
-                            country: (line.match(/tvg-country="([^"]*)"/) || [])[1] || ''
+                            name: commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Unassigned',
+                            logo: (line.match(/tvg-logo="([^"]*)"/) || [])[1] || '',
+                            group: (line.match(/group-title="([^"]*)"/) || [])[1] || 'عام'
                         };
-                    } else if (line.startsWith('https://')) {
+                    } else if (line.startsWith('https://') || line.startsWith('http://')) {
                         if (currentCh.name) {
                             currentCh.url = line;
                             allChannels.push(currentCh);
@@ -604,20 +558,21 @@
                         currentCh = {};
                     }
                 }
+                
                 filteredChannels = allChannels;
                 renderList();
                 loadingOverlay.style.display = 'none';
 
-                // تشغيل تلقائي لأول قناة مقترحة
+                // تشغيل القناة الأولى تلقائياً
                 setTimeout(() => {
                     const suggestions = allChannels.filter(c => SUGGESTED_SET.has(c.name));
                     const play = suggestions.length ? suggestions[0] : allChannels[0];
                     if(play) loadChannel(play.url, play.name);
-                }, 1000);
+                }, 600);
 
             } catch (e) {
                 document.querySelector('.spinner').style.borderColor = 'red';
-                document.querySelector('.spinner').nextElementSibling.textContent = "SYSTEM ERROR";
+                document.querySelector('#loading-overlay div:last-child').textContent = "خطأ في اتصال النظام";
             }
         }
 
@@ -625,18 +580,18 @@
             if(connectionTimeout) clearTimeout(connectionTimeout);
             
             document.getElementById('info-title').textContent = name;
-            document.getElementById('connection-status').textContent = "CONNECTING...";
+            document.getElementById('connection-status').textContent = "جاري الاتصال...";
             document.getElementById('connection-status').style.color = "yellow";
 
             if (hls) { hls.destroy(); hls = null; }
 
             connectionTimeout = setTimeout(() => {
-                document.getElementById('connection-status').textContent = "TIMEOUT";
-                document.getElementById('connection-status').style.color = "red";
-            }, 15000);
+                document.getElementById('connection-status').textContent = "انتهت المهلة";
+                document.getElementById('connection-status').style.color = "#ff4444";
+            }, 12000);
 
             if (Hls.isSupported()) {
-                hls = new Hls();
+                hls = new Hls({ enableWorker: true });
                 hls.loadSource(url);
                 hls.attachMedia(video);
                 hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -654,24 +609,10 @@
 
             video.onplaying = () => {
                 clearTimeout(connectionTimeout);
-                document.getElementById('connection-status').textContent = "LIVE";
+                document.getElementById('connection-status').textContent = "مباشر LIVE";
                 document.getElementById('connection-status').style.color = "#39ff14";
             };
         };
-
-        // دالة التحقق من القنوات الرياضية باللغة الإنجليزية للفلترة الفورية
-        function isEnglishSports(c) {
-            const name = c.name ? c.name.toLowerCase() : '';
-            const group = c.group ? c.group.toLowerCase() : '';
-            
-            const sportsKeywords = ['sport', 'sports', 'football', 'soccer', 'espn', 'arena', 'fc', 'golf', 'racing', 'fight', 'wwe', 'ufc', 'athletics'];
-            const isSport = sportsKeywords.some(keyword => name.includes(keyword) || group.includes(keyword));
-            
-            const isEnglish = c.lang === 'eng' || c.lang === 'en' || c.country === 'US' || c.country === 'GB' || c.country === 'CA' || 
-                              (!c.lang && !name.match(/[\u0600-\u06FF]/) && !name.includes('español') && !name.includes('latino'));
-                              
-            return isSport && isEnglish;
-        }
 
         window.applyFilter = function(mode) {
             currentFilterMode = mode;
@@ -682,19 +623,7 @@
             if (mode === 'all') {
                 filteredChannels = allChannels;
             } else if (mode === 'suggestions') {
-                let suggestions = allChannels.filter(c => SUGGESTED_SET.has(c.name));
-                
-                // الترتيب لإبراز الرياضة الإنجليزية في البداية أولاً
-                suggestions.sort((a, b) => {
-                    const aIsSport = isEnglishSports(a);
-                    const bIsSport = isEnglishSports(b);
-                    
-                    if (aIsSport && !bIsSport) return -1;
-                    if (!aIsSport && bIsSport) return 1;
-                    return a.name.localeCompare(b.name);
-                });
-                
-                filteredChannels = suggestions;
+                filteredChannels = allChannels.filter(c => SUGGESTED_SET.has(c.name));
             }
             renderList();
         };
@@ -704,17 +633,31 @@
             document.getElementById('channel-count').textContent = filteredChannels.length;
             
             const subset = filteredChannels.slice(0, visibleLimit);
-            if(!subset.length) { channelListEl.innerHTML = '<li style="padding:20px;text-align:center;">NO CHANNELS FOUND</li>'; return; }
+            if(!subset.length) { 
+                channelListEl.innerHTML = '<li style="padding:30px;text-align:center;color:#666;">لم يتم العثور على قنوات</li>'; 
+                return; 
+            }
 
             const frag = document.createDocumentFragment();
             subset.forEach(c => {
                 const li = document.createElement('li');
                 li.className = 'channel-item';
-                li.innerHTML = `<img src="${c.logo || ''}" class="channel-logo" onerror="this.style.display='none'"><div class="channel-info"><div>${c.name}</div><div>${c.group}</div></div>`;
+                li.innerHTML = `
+                    <img src="${c.logo}" class="channel-logo" onerror="this.style.display='none'">
+                    <div class="channel-info">
+                        <div>${c.name}</div>
+                        <div>${c.group}</div>
+                    </div>
+                `;
                 li.onclick = () => {
                     document.querySelectorAll('.channel-item').forEach(e => e.classList.remove('active'));
                     li.classList.add('active');
                     loadChannel(c.url, c.name);
+
+                    // إذا كان العرض على الهاتف، ينقل المستخدم تلقائياً لتبويب المشغل عند اختيار القناة
+                    if(window.innerWidth <= 900) {
+                        switchMobileView('player');
+                    }
                 };
                 frag.appendChild(li);
             });
@@ -723,21 +666,64 @@
             if(filteredChannels.length > visibleLimit) {
                 const btn = document.createElement('button');
                 btn.className = 'load-more';
-                btn.textContent = "LOAD MORE";
+                btn.textContent = "تحميل المزيد من القنوات...";
                 btn.onclick = () => { visibleLimit += PAGE_SIZE; renderList(); };
                 channelListEl.appendChild(btn);
             }
         }
 
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            const val = e.target.value.toLowerCase();
-            visibleLimit = PAGE_SIZE;
-            if(!val) return applyFilter(currentFilterMode);
-            
-            const source = currentFilterMode === 'suggestions' ? allChannels.filter(c => SUGGESTED_SET.has(c.name)) : allChannels;
-            
-            filteredChannels = source.filter(c => c.name.toLowerCase().includes(val) || c.group.toLowerCase().includes(val));
-            renderList();
+        /* --- تحسينات وظائف البحث والإلغاء السريع --- */
+        let searchDebounce = null;
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            clearSearchBtn.style.display = val.length > 0 ? 'block' : 'none';
+
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(() => {
+                const query = val.toLowerCase().trim();
+                visibleLimit = PAGE_SIZE;
+                
+                if(!query) return applyFilter(currentFilterMode);
+                
+                const source = currentFilterMode === 'suggestions' ? allChannels.filter(c => SUGGESTED_SET.has(c.name)) : allChannels;
+                filteredChannels = source.filter(c => c.name.toLowerCase().includes(query) || c.group.toLowerCase().includes(query));
+                renderList();
+            }, 150); // استجابة سريعة جداً
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.style.display = 'none';
+            applyFilter(currentFilterMode);
+            searchInput.focus();
+        });
+
+        /* --- التنقل السلس المخصص للهواتف المحمولة (Mobile Tab Switcher) --- */
+        window.switchMobileView = function(view) {
+            const leftPane = document.getElementById('left-pane');
+            const rightPane = document.getElementById('right-pane');
+            const btnPlayer = document.getElementById('mob-btn-player');
+            const btnChannels = document.getElementById('mob-btn-channels');
+
+            if(view === 'player') {
+                leftPane.style.display = 'flex';
+                rightPane.style.display = 'none';
+                btnPlayer.classList.add('active');
+                btnChannels.classList.remove('active');
+            } else {
+                leftPane.style.display = 'none';
+                rightPane.style.display = 'flex';
+                btnPlayer.classList.remove('active');
+                btnChannels.classList.add('active');
+            }
+        };
+
+        // ضبط العرض الافتراضي للموبايل عند إعادة التعيين
+        window.addEventListener('resize', () => {
+            if(window.innerWidth > 900) {
+                document.getElementById('left-pane').style.display = 'flex';
+                document.getElementById('right-pane').style.display = 'flex';
+            }
         });
     </script>
 </body>
