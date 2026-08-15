@@ -1,730 +1,1745 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SAMBADE | TV</title>
-    <link rel="icon" type="image/png" href="https://i.ibb.co/Y4kPH1MD/television-icon-27.png" />
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Noor Quran - تطبيق القرآن الكريم </title>
+    <!-- خط Cairo لتصميم عربي أنيق -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS للتصميم -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة الأيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --xbox-green: #39ff14;
-            --accent-glow: rgba(57, 255, 20, 0.4);
-            --xbox-panel: rgba(10, 15, 12, 0.95);
-            --dark-bg-1: #03070a;
-            --dark-bg-2: #0a111a;
-            --dark-bg-3: #061912;
-            --dark-bg-4: #11081f;
-        }
-
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            margin: 0;
-            color: #eee;
-            font-family: 'Tajawal', 'Share Tech Mono', monospace;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-
-            /* خلفية ألوان داكنة وهادئة متدرجة ومتحركة */
-            background: linear-gradient(-45deg, var(--dark-bg-1), var(--dark-bg-2), var(--dark-bg-3), var(--dark-bg-4));
-            background-size: 400% 400%;
-            animation: calmGradient 18s ease infinite;
-        }
-
-        @keyframes calmGradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* --- SCANLINES & OVERLAY --- */
-        .scanlines {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%);
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.25;
-        }
-
-        /* --- TV SPLIT CONTAINER (DESKTOP / LARGE SCREENS) --- */
-        #app {
-            display: flex;
-            flex-direction: row;
-            height: 100vh;
-            width: 100vw;
-            z-index: 10;
-            overflow: hidden;
-        }
-
-        /* العمود الأيسر: مشغل الفيديو */
-        #left-pane {
-            flex: 7;
-            display: flex;
-            flex-direction: column;
-            background: rgba(0, 0, 0, 0.7);
-            border-left: 1px solid rgba(57, 255, 20, 0.2);
-            height: 100%;
-        }
-
-        /* العمود الأيمن: قائمة القنوات والبحث */
-        #right-pane {
-            flex: 3;
-            display: flex;
-            flex-direction: column;
-            background: rgba(5, 8, 10, 0.88);
-            backdrop-filter: blur(10px);
-            height: 100%;
-            overflow: hidden;
-        }
-
-        /* تنسيقات المشغل */
-        #player-section {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            width: 100%;
-        }
-
-        .player-wrapper {
-            flex: 1;
-            width: 100%;
-            background: #000;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        video { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: fill;
-        }
-
-        .player-placeholder {
-            position: absolute; color: var(--xbox-green);
-            text-align: center; pointer-events: none;
-        }
-
-        .player-controls {
-            padding: 15px 20px;
-            background: var(--xbox-panel);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid rgba(57, 255, 20, 0.2);
-        }
-
-        #info-title {
-            font-size: 1.2rem;
-            font-family: 'Orbitron', 'Tajawal', sans-serif;
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-            color: #fff;
-        }
-
-        #connection-status {
-            color: #666; 
-            font-size: 0.85rem; 
-            white-space: nowrap;
-            letter-spacing: 1px;
-        }
-
-        /* TABS & HEADER */
-        header {
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            padding: 15px 20px;
-            background: rgba(0, 0, 0, 0.5);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            gap: 12px;
-        }
-
-        h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.3rem;
-            margin: 0;
-            display: flex; align-items: center; gap: 10px;
-            color: #fff;
-            direction: ltr;
-        }
-        .logo-x {
-            width: 22px; height: 22px;
-            border: 2px solid var(--xbox-green);
-            border-radius: 50%; position: relative;
-        }
-        .logo-x::before, .logo-x::after {
-            content: ''; position: absolute; background: var(--xbox-green);
-            top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg);
-        }
-        .logo-x::before { width: 70%; height: 2px; } .logo-x::after { height: 70%; width: 2px; }
-
-        /* حقل البحث مع زر المسح السريع */
-        .search-container { 
-            width: 100%; 
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        #search-input {
-            width: 100%;
-            background: rgba(15, 20, 25, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #fff;
-            padding: 10px 40px 10px 15px;
-            font-family: 'Tajawal', 'Share Tech Mono', sans-serif;
-            font-size: 1rem;
-            border-radius: 8px;
-            outline: none;
-            transition: all 0.25s;
-        }
-        #search-input:focus {
-            border-color: var(--xbox-green);
-            box-shadow: 0 0 12px var(--accent-glow);
-            background: rgba(0, 0, 0, 0.85);
-        }
-
-        .clear-search-btn {
-            position: absolute;
-            left: 12px;
-            background: transparent;
-            border: none;
-            color: #888;
-            font-size: 1rem;
-            cursor: pointer;
-            display: none;
-            padding: 4px;
-            transition: color 0.2s;
-        }
-        .clear-search-btn:hover {
-            color: var(--xbox-green);
-        }
-
-        /* QANAT LIST & TABS */
-        #list-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .list-tabs { display: flex; background: rgba(0, 0, 0, 0.4); }
-        .tab-btn {
-            flex: 1; padding: 12px;
-            background: transparent; color: #888;
-            border: none; border-bottom: 2px solid transparent;
-            font-family: 'Orbitron', 'Tajawal', sans-serif; font-size: 0.85rem;
-            cursor: pointer; letter-spacing: 1px;
-            transition: all 0.2s;
-        }
-        .tab-btn.active {
-            color: var(--xbox-green); border-bottom-color: var(--xbox-green);
-            background: rgba(57, 255, 20, 0.08);
-            font-weight: bold;
-        }
-
-        #channel-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 0; margin: 0; list-style: none;
-            scroll-behavior: smooth;
-        }
-
-        .channel-item {
-            padding: 12px 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            display: flex; align-items: center; gap: 12px;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-        .channel-item:hover { 
-            background: rgba(57, 255, 20, 0.08); 
-        }
-        .channel-item.active {
-            background: rgba(57, 255, 20, 0.18);
-            border-right: 4px solid var(--xbox-green);
-        }
-        .channel-logo {
-            width: 40px; height: 40px; object-fit: contain;
-            background: rgba(0,0,0,0.5); border-radius: 6px; flex-shrink: 0;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .channel-info { overflow: hidden; }
-        .channel-info div:first-child { font-weight: bold; font-size: 0.95rem; margin-bottom: 3px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .channel-info div:last-child { font-size: 0.75rem; color: #888; }
-
-        .load-more {
-            width: 100%; padding: 15px; background: rgba(0,0,0,0.3);
-            color: var(--xbox-green); border: none; font-family: 'Tajawal', 'Share Tech Mono';
-            font-size: 0.95rem; cursor: pointer; transition: background 0.2s;
-        }
-        .load-more:hover { background: rgba(57, 255, 20, 0.1); }
-
-        /* BAR BOTTOM MOBILE SWITCHER (الموبايل فقط) */
-        .mobile-nav-bar {
-            display: none;
-        }
-
-        /* LOADING OVERLAY */
-        #loading-overlay {
-            position: fixed; inset: 0; background: #03070a; z-index: 10000;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-        .spinner {
-            width: 50px; height: 50px; border: 4px solid #111;
-            border-top: 4px solid var(--xbox-green); border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-
-        /* =========================================================
-           تصميمين مخصصين للهواتف والشاشات الصغيرة (Mobile Responsive)
-           ========================================================= */
-        @media (max-width: 900px) {
-            #app {
-                flex-direction: column;
-                height: 100vh;
-                height: 100dvh; /* لدعم متصفحات الموبايل الحديثة */
-            }
-
-            /* النمط الأول: المشغل يثبت بالأعلى بنسبة 16:9 والقائمة تحت */
-            #left-pane {
-                flex: none;
-                width: 100%;
-                height: auto;
-                border-left: none;
-                border-bottom: 1px solid rgba(57, 255, 20, 0.2);
-                z-index: 20;
-            }
-
-            .player-wrapper {
-                width: 100%;
-                aspect-ratio: 16 / 9;
-                height: auto;
-            }
-
-            #right-pane {
-                flex: 1;
-                width: 100%;
-                height: 100%;
-            }
-
-            header {
-                padding: 10px 15px;
-                gap: 8px;
-            }
-
-            h1 { font-size: 1.1rem; }
-            #search-input { font-size: 0.9rem; padding: 8px 35px 8px 12px; }
-
-            .channel-item { padding: 10px 14px; }
-            .channel-logo { width: 36px; height: 36px; }
-
-            /* النمط الثاني (تبديل التبويبات بالأسفل في الموبايل لتجربة تطبيق كاملة): */
-            body.mobile-mode-switch #left-pane.hidden-mobile {
-                display: none !important;
-            }
-            body.mobile-mode-switch #right-pane.hidden-mobile {
-                display: none !important;
-            }
-
-            .mobile-nav-bar {
-                display: flex;
-                height: 50px;
-                background: #000;
-                border-top: 1px solid rgba(255, 255, 255, 0.1);
-                z-index: 100;
-            }
-            .mobile-nav-btn {
-                flex: 1;
-                background: transparent;
-                border: none;
-                color: #777;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 3px;
-                font-size: 0.75rem;
-                font-family: 'Tajawal', sans-serif;
-                cursor: pointer;
-            }
-            .mobile-nav-btn.active {
-                color: var(--xbox-green);
-                background: rgba(57, 255, 20, 0.05);
-            }
-            .mobile-nav-btn i {
-                font-size: 1rem;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="scanlines"></div>
-
-    <!-- شاشة التحميل -->
-    <div id="loading-overlay">
-        <div class="spinner"></div>
-        <div style="margin-top: 20px; font-size: 0.95rem; letter-spacing: 2px; font-family: 'Orbitron'; color: var(--xbox-green);">TV SYSTEM BOOTING...</div>
-    </div>
-
-    <!-- الحاوية الرئيسية -->
-    <div id="app">
-        <!-- القسم الأيسر: المشغل -->
-        <div id="left-pane">
-            <section id="player-section">
-                <div class="player-wrapper">
-                    <div class="player-placeholder" id="placeholder-text"></div>
-                    <video id="video-player" controls crossorigin="anonymous" playsinline></video>
-                </div>
-                <div class="player-controls">
-                    <div style="overflow: hidden; margin-left: 15px; flex: 1;">
-                        <div id="info-title">NO SIGNAL</div>
-                    </div>
-                    <div id="connection-status">IDLE</div>
-                </div>
-            </section>
-        </div>
-
-        <!-- القسم الأيمن: الترويسة وقائمة القنوات -->
-        <div id="right-pane">
-            <header>
-                <h1><i class="fa-solid fa-tv" style="color: var(--xbox-green); font-size: 1.3rem;"></i> SAMBADE | TV </h1>
-                <div class="search-container">
-                    <input type="text" id="search-input" placeholder="...ابحث عن قناة" autocomplete="off">
-                    <button class="clear-search-btn" id="clear-search" title="مسح البحث">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            </header>
-
-            <section id="list-section">
-                <div class="list-tabs">
-                    <button class="tab-btn active" id="btn-all" onclick="applyFilter('all')">الكل (ALL)</button>
-                    <button class="tab-btn" id="btn-suggestions" onclick="applyFilter('suggestions')">رياضة ومقترحات</button>
-                </div>
-                <div style="padding: 8px 18px; font-size: 0.75rem; color: #777; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid rgba(255,255,255,0.05);">
-                    البث المتاح: <span id="channel-count" style="color: var(--xbox-green); font-weight: bold;">0</span>
-                </div>
-                <ul id="channel-list">
-                    <!-- القنوات تُجلب عبر JS -->
-                </ul>
-            </section>
-        </div>
-    </div>
-
-    <!-- شريط التنقل السفلي المخصص للهواتف (النمط الثاني للموبايل) -->
-    <div class="mobile-nav-bar">
-        <button class="mobile-nav-btn active" id="mob-btn-player" onclick="switchMobileView('player')">
-            <i class="fas fa-tv"></i>
-            <span>المشغل</span>
-        </button>
-        <button class="mobile-nav-btn" id="mob-btn-channels" onclick="switchMobileView('channels')">
-            <i class="fas fa-list"></i>
-            <span>القنوات</span>
-        </button>
-    </div>
-
+    
     <script>
-        const M3U_URL = 'https://iptv-org.github.io/iptv/index.m3u';
-        const PAGE_SIZE = 60;
-        
-        // قائمة القنوات المقترحة الرياضية المحدثة
-        const SUGGESTED_NAMES_RAW = [
-            "30A Golf Kingdom (720p)", "A Spor (1080p)", "ACCDN (1080p)", "ACI Sport TV (1080p)", "Adjarasport 1",
-            "ADO TV (720p)", "Africa 24 Sport (1080p)", "Al Iraqia Sport (720p)", "Alfa Sport (1080p) [Not 24/7]",
-            "Alkass Five (1080p)", "Alkass Four (1080p)", "Alkass One (1080p)", "Alkass Seven (1080p)", "Alkass SHOOF (1080p)",
-            "Alkass SHOOF 2 (1080p)", "Alkass Six (1080p)", "Alkass Three (1080p)", "Alkass Two (1080p)", "AntenaSport",
-            "Arena Fight (1080p)", "Arena Sport 1 (1080p)", "Arena Sport 1 (720p)", "Arena Sport 1", "Arena Sport 1 Premium (720p)",
-            "Arena Sport 2 (1080p)", "Arena Sport 2 (720p)", "Arena Sport 2", "Arena Sport 2 Premium (1080p)", "Arena Sport 3 (720p)",
-            "Arena Sport 3 (1080p)", "Arena Sport 3 Premium (1080p)", "Arena Sport 4 (1080p)", "Arena Sport 4 Premium (1080p)",
-            "Arena Sport 5 (720p)", "Arena Sport 5 (1080p)", "Arena Sport 5 BH (1080p)", "Arena Sport 5 Premium", "Arena Sport 6 (720p)",
-            "Arena Sport 6 (1080p)", "Arena Sport 7 (720p)", "Arena Sport 8 (1080p)", "Arena Sport 8 (720p)", "Arena Sport 9 (1080p)",
-            "Arena Sport 9 (720p)", "Arena Sport 10 (720p)", "Arena Sport Adrenalin (1080p)", "Arena Sport Premium 1 BH (1080p)",
-            "Arena Sport Premium 2 BH (720p)", "Arena Sport Premium 3 BH (720p)", "Arena Sport Tenis (720p)", "Arryadia (720p)",
-            "Arryadia (480p)", "Arryadia HD 1 (1080p)", "Arryadia HD 2 (1080p)", "Arryadia HD 3 (1080p)", "Arryadia HD TNT (1080p)",
-            "AS3 Sport TV (1080p)", "ATG Live (720p)", "Auto Motor Sport", "Awapa Sports TV (1080p) [Not 24/7]", "Bahrain Sports 1 (720p) [Not 24/7]",
-            "Bahrain Sports 2 (720p) [Not 24/7]", "Barca TV", "beIN Sports en Espanol (1080p) [Not 24/7]", "beIN Sports Haber (720p)",
-            "beIN SPORTS XTRA (1080p)", "beIN Sports XTRA en Espanol (1080p)", "beIN SPORTS Xtra en Español (1080p)", "BEK TV Sports West (720p)",
-            "Belarus-5 (1080p) [Not 24/7]", "Bellator MMA", "Billiard TV (1080p) [Geo-blocked]", "Brøndby TV", "Canal do Inter (720p) [Not 24/7]",
-            "Canal Showsport (720p)", "Canal+ Sport 360", "CazeTV (1080i)", "CBC Sport HD [Geo-blocked]", "CBS Sports Golazo Network (720p)",
-            "CBS Sports HQ (1080p) [Geo-blocked]", "CBS Sports Network USA (1080p)", "Claro Sports (720p)", "ColimdoT TV (720p)",
-            "Cricket Gold (1080p)", "CRTV (720p)", "DAZN Combat (684p)", "DAZN Darts x Pluto TV", "DAZN Handball x Pluto TV",
-            "DAZN Heldinnen x Pluto TV", "DD Sports SD (1080p)", "DeporTV (1080p)", "Digi Sport 1 (720p)", "Digi Sport 2 (720p)",
-            "Digi Sport 3 (720p)", "Digi Sport 4 (720p)", "DraftKings Network (1080p)", "DSports (1080p)", "DSports 2 (1080p)",
-            "DSports Uruguay", "DSports+ (720p)", "Dyn Sport Mix (720p)", "EchoSports (720p)", "EDGEsport (576p)", "El-Heddaf TV (1080i)",
-            "Equidia (1080p)", "ESPN8 The Ocho (1080p)", "Esport3 (1080p) [Not 24/7]", "Esport3 (1080p) [Geo-blocked]", "eSports Max TV",
-            "F1 Channel (1080p) [Geo-blocked]", "Fast&FunBox", "FCK Løvinderne", "FIFA+ (720p)", "FIFA+ French (720p)", "FIFA+ German (720p)",
-            "FIFA+ Hispanic America (720p)", "FIFA+ Italy (720p)", "FIFA+ Portuguese (720p)", "FIFA+ Spain (720p)", "FIFA+ United States (720p)",
-            "FIFA+ Women (720p)", "Fight Network (1080p)", "FightBox", "FITE 24/7 (1080p)", "FloHockey 24/7 (1080p)", "FloRacing 24/7 (1080p)",
-            "Fox Deportes (1280p)", "Fox Soccer Plus (720p)", "FOX Sports (1080p)", "FOX Sports (1080p) [Geo-blocked]", "Fox Sports (720p)",
-            "Fox Sports 2", "FTF Sports (720p)", "FTV (720p)", "fubo Sports Network (1080p)", "Fuel TV (1080p)", "FUEL TV (1080p)",
-            "Futbol (1080p)", "Game+ (720p)", "ge Fast (1080p)", "GEM Fit", "GEM Sport", "GLORY Kickboxing (720p)", "Gol Classics (1080p)",
-            "Golazo Network (720p)", "Golf Channel", "Golf Channel (1080p)", "Hard Knocks (1080p)", "Horse TV (720p)", "HTSpor TV (1080p)",
-            "HTV Thể thao (1080p) [Geo-blocked]", "INTROUBLE (1080p)", "IRIB3", "ITV Deportes (720p)", "K19", "KCMN-LD6 (1080p)",
-            "Kozoom TV (1080p)", "KSA Sports 1 (1080p)", "KSA Sports 2 (1080p)", "KSA Sports 3 (1080p)", "KTV Sport (1080p)",
-            "KTV Sport Plus (1080p)", "L'Equipe (1080p)", "Lacrosse TV (720p)", "Leaderboard Sports News (1080p)", "Lucha Libre AAA",
-            "M Sports (1080p)", "MadeinBO TV (1080p)", "Marquee Sports Network (1080p)", "MAX Sports", "MLB Channel (1080p) [Geo-blocked]",
-            "MLB Network (1080p)", "MMA TV.com (1080p)", "MNB Sport (1080p)", "Monster Jam (720p)", "Monterrico TV", "More Than Sports TV (1080p)",
-            "MSG Plus (720p)", "MSG SportsZone (720p)", "MTRSPT1 (1080p)", "Multivisión Sports (720p) [Not 24/7]", "MUTV (720p)",
-            "N Sports (1080p)", "Nautical Channel (720p)", "NBA TV (1080p)", "NBA TV Canada (720p)", "NBC Sports NOW (1080p)",
-            "NFL Channel (1080p) [Geo-blocked]", "NHL Network (1080p)", "NHRA TV (1080p)", "Olympics Channel (1080p) [Geo-blocked]",
-            "Oman Sports TV (1080p) [Not 24/7]", "One Sports (576p)", "Overtime (1080p)", "Pac 12 Insider (1080p)", "PBR RidePass (720p)",
-            "Persiana Fight", "PFL MMA (720p)", "PGA Tour (1080p)", "PK Sports (720p)", "Pluto TV Competition", "Pluto TV Deportes",
-            "Pluto TV E-Sports", "Pluto TV Esportes", "Pluto TV Fishing", "Pluto TV Fútbol", "Pluto TV Håndbold Highlights",
-            "Pluto TV Håndbold Live", "Pluto TV Handboll Highlights", "Pluto TV Handboll Live", "Pluto TV Snooker 900 (720p)",
-            "Pluto TV Snooker 900", "Pluto TV Sport", "Poker Go (1080p)", "Premier Sports (1080p)", "Premier Sports 1", "Premier Sports 2 (1080p)",
-            "Premiere FC 1", "Premiere FC 2", "Premiere FC 3", "Premiere FC 4", "Premiere FC 5", "Premiere FC 6", "Premiere FC 7",
-            "Premiere FC 8", "Prima 4K (720p)", "Prima Sport 5 (1080p)", "Prime (1080p)", "PRO Sport International", "QazSport (480p) [Geo-blocked]",
-            "RACER International (1080p)", "Racer Network (1080p)", "Racer Select (1080p)", "Racing.com (720p)", "Radio Turrialba TV Sports (720p)",
-            "Rally TV (1080p)", "Real Madrid TV English [Geo-blocked]", "Realitatea Sportiva (720p)", "Realmadrid TV (720p)",
-            "Red Bull TV (1080p)", "Red Bull TV AU (1080p)", "Red Bull TV BR (1080p)", "Red Bull TV DE (1080p)", "Red Bull TV ES (1080p)",
-            "Red Bull TV UK (1080p)", "Red Bull TV US (1080p)", "Retake E-sport Live (720p)", "Retake E-sport Live", "Rev'n Action (720p)",
-            "Right Now Tv (720p)", "Roku Sports Channel (1080p)", "S Sport", "S Sport 2", "San Marino RTV Sport (720p)", "Sharjah Sports (1080p) [Geo-blocked]",
-            "Shooting Sports Life (1080p)", "Sin Po TV", "SKI TV (1080p) [Not 24/7]", "Sky Racing 1 (720p)", "Sky Racing 2 (720p)",
-            "Sky Sports Cricket HD (1080p)", "Sky Sports F1 (1080p)", "Sky Sports Football (1080p)", "Sky Sports Golf HD (1080p)",
-            "Sky Sports Main Event HD (1080p)", "Sky Thoroughbred Central (720p) [Geo-blocked]", "Slopes TV (720p)", "SOS Kanal Plus (720p)",
-            "Speed Sport 1 (1080p)", "Sport", "Sport Extra (1080p)", "Sport Fishing TV (1080p)", "Sportitalia (1080p)", "Sportitalia 24 (720p) [Geo-blocked]",
-            "Sportitalia Live 24", "Sportitalia Motori (720p) [Geo-blocked]", "Sportitalia Solocalcio (1080p)", "Sportivnyy (1080p)",
-            "Sportoutdoor.tv", "Sports First (1080p)", "Sports First TV (1080p)", "Sports TV (720p) [Geo-blocked]", "SportsGrid (1080p)",
-            "SporTV (1280p)", "SporTV 2 (1280p)", "SporTV 2 Alternativo (720p)", "SporTV 3 (1080p)", "SporTV Alternativo (720p)", "Sporty TV",
-            "Sqala TV (720p)", "Stadium (720p)", "Star Sports 1 (720p)", "Star Sports 2 HD (720p)", "Strongman (720p)", "Strongman Champions League (720p)",
-            "SuperTennis (1080p)", "Swerve Combat (1080p)", "T Sports (720p)", "T Sports 7", "Tabii Spor 6 (720p) [Geo-blocked]", "talkSPORT (1080p)",
-            "TDM Sports Ch. 93 (720p)", "Tele Rebelde (480p) [Not 24/7]", "Teledeporte (720p) [Geo-blocked]", "Teletrak (720p)", "Tennis Channel (1080p)",
-            "TennisChannel 2 (720p)", "The Cycling Channel", "Tigo Sports (1080p)", "Tigo Sports (720p) [Geo-blocked]", "Tigo Sports (720p)",
-            "Tigo Sports TV El Salvador (720p) [Geo-blocked]", "TJK TV (1080p)", "TJK TV 2 (1080p) [Not 24/7]", "TNC Sports (1080p)",
-            "Tour Spot TV (1280p) [Not 24/7]", "TR Sport (480p)", "Trace Sport Stars (Australia) (1080p)", "Trace Sport Stars Russia (720p)",
-            "Trace Sport Stars SD", "TRT Spor (1080p) [Geo-blocked]", "TRT Spor Yildiz (1080p) [Geo-blocked]", "TSN The Ocho (1080p)",
-            "Turf Movil (720p)", "Türkmenistan Sport (406p) [Not 24/7]", "TV Cuatro 4.3 (1080p)", "TVMsport+ (1080p)", "TVR Sport",
-            "TVRI Sport (720p)", "TVS Bowling Network (720p)", "TVS Boxing (360p)", "TVS Classic Sports (360p)", "TVS Sports (720p) [Not 24/7]",
-            "TVS Sports Bureau (720p)", "TVS Turbo (360p)", "TVS Women Sports (720p)", "Unbeaten (1080p)", "Varzesh TV",
-            "Viaplay TV (Finland) (720p) [Not 24/7]", "VITAL Drive", "VSBet HD (1080p)", "VTV6 (1080p)", "W14DK-D 14.5 All Sports Television Network",
-            "Willow Sports (1080p)", "Women's Sports Network (1080p)", "World of Freesports (1080p)", "World Poker Tour", "World Poker Tour (1080p)",
-            "XFC TV (720p)", "Xtrem Sports (1080p)", "Yahoo! Sports Network (1080p)", "Астрахань.Ru Sport (720p)", "Беларусь 5 Интернет (1080p) [Not 24/7]",
-            "СТАРТ Триумф", "УТРК Спорт (480p) [Not 24/7]"
-        ];
-        
-        const SUGGESTED_SET = new Set(SUGGESTED_NAMES_RAW);
-
-        let allChannels = [], filteredChannels = [], visibleLimit = PAGE_SIZE;
-        let hls = null, connectionTimeout = null, currentFilterMode = 'all';
-
-        const video = document.getElementById('video-player');
-        const channelListEl = document.getElementById('channel-list');
-        const loadingOverlay = document.getElementById('loading-overlay');
-        const searchInput = document.getElementById('search-input');
-        const clearSearchBtn = document.getElementById('clear-search');
-        
-        window.onload = fetchChannels;
-
-        async function fetchChannels() {
-            try {
-                const res = await fetch(M3U_URL);
-                if (!res.ok) throw new Error("فشل التحميل");
-                const text = await res.text();
-                
-                const lines = text.split('\n');
-                let currentCh = {};
-                
-                // معالجة فائقة السرعة
-                for (let i = 0; i < lines.length; i++) {
-                    let line = lines[i].trim();
-                    if (line.startsWith('#EXTINF:')) {
-                        const commaIndex = line.lastIndexOf(',');
-                        currentCh = {
-                            name: commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Unassigned',
-                            logo: (line.match(/tvg-logo="([^"]*)"/) || [])[1] || '',
-                            group: (line.match(/group-title="([^"]*)"/) || [])[1] || 'عام'
-                        };
-                    } else if (line.startsWith('https://') || line.startsWith('http://')) {
-                        if (currentCh.name) {
-                            currentCh.url = line;
-                            allChannels.push(currentCh);
-                        }
-                        currentCh = {};
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        spotifyGreen: '#1DB954',
+                        spotifyHover: '#1ED760',
+                        spotifyDark: '#121212',
+                        spotifyLightDark: '#181818',
+                        spotifyBorder: '#282828',
+                        spotifyTextMuted: '#b3b3b3'
                     }
                 }
+            }
+        }
+    </script>
+    <style>
+        /* تخصيص شريط التمرير بنمط سبوتيفاي الأنيق */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d2d2d;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1DB954; /* لون أخضر جذاب عند التمرير */
+        }
+        
+        /* ----------------------------------------------------
+           تأثير التدرج اللوني المتحرك والملون لأشرطة النطاقات (Range inputs)
+        ---------------------------------------------------- */
+        
+        /* شريط تشغيل المقطع الأصلي: تدرج لوني متحرك ذكي */
+        #progress-bar {
+            --percent: 0%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            border-radius: 2.5px;
+            outline: none;
+            /* خلفية مركبة: تدرج شفاف لتغطية الجزء غير المشغل باللون الرمادي، والكشف عن التدرج الملون تحته */
+            background-image: linear-gradient(to right, transparent var(--percent), #404040 var(--percent)), 
+                              linear-gradient(90deg, #1DB954, #1ed760, #00f2fe, #1ed760, #1DB954);
+            background-size: 100% 100%, 200% 100%;
+            background-repeat: no-repeat, repeat;
+            animation: progressGradientMove 3s linear infinite;
+            transition: background 0.1s ease;
+        }
+
+        @keyframes progressGradientMove {
+            0% { background-position: 0% 0, 0% 50%; }
+            100% { background-position: 0% 0, 200% 50%; }
+        }
+
+        /* شريط مستوى الصوت: نحيف وحجم منزلق متناهي الصغر */
+        #volume-bar {
+            --volume-percent: 80%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px; width:20%; /* نحيف للغاية لمظهر راقٍ */
+            border-radius: 1.5px;
+            outline: none;
+            background-image: linear-gradient(to right, #1DB954 var(--volume-percent), #404040 var(--volume-percent));
+            transition: background 0.1s ease;
+        }
+
+        /* منزلقات التحكم الدائرية (Thumbs) */
+        #progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        #progress-bar::-moz-range-thumb {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        #volume-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 8px; /* دائرة تحكم صغيرة جداً للتحكم الدقيق بالصوت */
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        #volume-bar::-moz-range-thumb {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        
+        
+        
+        
+        /* تأثيرات سلاسة النزول والظهور لمشغل الصوت */
+#player-bar {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    will-change: transform, opacity;
+}
+
+/* حالة الإخفاء (النزول لأسفل الشاشة بالكامل) */
+#player-bar.player-hidden {
+    transform: translateY(calc(100% + 80px)) !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* حركة تدوير خفيفة وجذابة لزر الاستعادة */
+.animate-spin-slow {
+    animation: spin-slow 8s linear infinite;
+}
+@keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* إعدادات زر الاستعادة العائم */
+#restore-player-btn {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+}
+#restore-player-btn.restore-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+    </style>
+</head>
+<body class="bg-spotifyDark text-white font-cairo h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- شاشة التحميل الأولية -->
+    <div id="loader" class="fixed inset-0 bg-spotifyDark z-[100] flex flex-col items-center justify-center gap-4 transition-opacity duration-500">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-spotifyGreen"></div>
+        <p class="text-spotifyGreen text-lg font-semibold animate-pulse">جاري جلب البيانات ...</p>
+    </div>
+
+    <!-- حاوية التطبيق الرئيسية -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- الشريط الجانبي (Sidebar) - شاشات الحاسوب -->
+        <aside class="w-64 bg-black p-6 flex flex-col gap-6 hidden md:flex shrink-0">
+            <!-- الشعار -->
+            <div class="flex items-center gap-3 px-2">
+                <i class="fa-solid fa-mosque text-spotifyGreen text-3xl"></i>
+                <span class="text-2xl font-bold tracking-wider">نور القرآن</span>
+            </div>
+            
+            <!-- القائمة الرئيسية -->
+            <nav class="flex flex-col gap-4">
+                <button onclick="switchTab('home')" class="nav-link flex items-center gap-4 text-white font-semibold text-lg transition duration-200 focus:outline-none text-right">
+                    <i class="fa-solid fa-house text-xl"></i>
+                    <span>الرئيسية</span>
+                </button>
+                <button onclick="switchTab('reciters')" class="nav-link flex items-center gap-4 text-spotifyTextMuted hover:text-white font-semibold text-lg transition duration-200 focus:outline-none text-right">
+                    <i class="fa-solid fa-microphone-lines text-xl"></i>
+                    <span>القراء</span>
+                </button>
+                <button onclick="switchTab('radios')" class="nav-link flex items-center gap-4 text-spotifyTextMuted hover:text-white font-semibold text-lg transition duration-200 focus:outline-none text-right">
+                    <i class="fa-solid fa-radio text-xl"></i>
+                    <span>الإذاعات</span>
+                </button>
+                <button onclick="switchTab('favorites')" class="nav-link flex items-center gap-4 text-spotifyTextMuted hover:text-white font-semibold text-lg transition duration-200 focus:outline-none text-right">
+                    <i class="fa-solid fa-heart text-xl"></i>
+                    <span>المفضلة</span>
+                </button>
+            </nav>
+
+            <hr class="border-spotifyBorder my-2">
+
+            <!-- مساحة المكتبة السريعة -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <div class="flex items-center justify-between text-spotifyTextMuted px-2 mb-4">
+                    <span class="font-semibold text-sm">مكتبتك الصوتية</span>
+                    <i class="fa-solid fa-list-alt hover:text-white cursor-pointer"></i>
+                </div>
+                <div id="sidebar-fav-list" class="flex-grow overflow-y-auto flex flex-col gap-3 text-sm text-[#b3b3b3]">
+                    <!-- سيتم ملؤه ديناميكياً بالقراء المفضلين -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <main class="flex-1 flex flex-col overflow-y-auto bg-gradient-to-b from-[#1e1e1e] to-spotifyDark relative pb-72 md:pb-28">
+            
+            
+            
+            
+            
+         <!-- الهيدر العلوي المنسدل المطور (Sticky Header) -->
+<header class="sticky top-0 bg-black/90 backdrop-blur-md px-4 py-3 flex items-center justify-between z-40 border-b border-spotifyBorder/30">
+    <div class="flex items-center gap-3 flex-1 overflow-hidden">
+        
+        <!-- شعار التطبيق: يظهر في الشاشات الصغيرة فقط لتعويض الشريط الجانبي المخفي -->
+        <div class="flex items-center gap-2 md:hidden shrink-0">
+            <i class="fa-solid fa-mosque text-spotifyGreen text-lg"></i>
+            <span class="text-base font-bold tracking-wider text-white"> نور القرآن</span>
+        </div>
+        
+      <!-- أزرار التنقل المفعلة تاريخياً -->
+        <div class="flex gap-2 hidden md:flex shrink-0">
+            <!-- زر الرجوع (يشير لليمين في الواجهة العربية) -->
+            <button id="back-btn" onclick="goBack()" class="w-8 h-8 rounded-full bg-spotifyLightDark flex items-center justify-center opacity-40 cursor-not-allowed transition duration-200" title="رجوع">
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+            <!-- زر التقدم (يشير لليسار في الواجهة العربية) -->
+            <button id="forward-btn" onclick="goForward()" class="w-8 h-8 rounded-full bg-spotifyLightDark flex items-center justify-center opacity-40 cursor-not-allowed transition duration-200" title="تقدم">
+                <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+        </div>
+        
+        <!-- حقل البحث: محسن ليتمدد بشكل مرن ويقلل حجم النص ليناسب الهواتف -->
+        <div id="search-container" class="relative hidden flex-grow max-w-xs md:max-w-sm mr-2 md:mr-0">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-spotifyTextMuted text-xs"></i>
+            <input id="search-input" type="text" placeholder="ابحث عن قارئ أو إذاعة..." class="w-full bg-[#242424] text-white placeholder-spotifyTextMuted text-xs rounded-full pr-8 pl-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-spotifyGreen">
+        </div>
+    </div>
+    
+  <!-- بروفايل رمزي تفاعلي -->
+<div onclick="openProfileModal()" class="flex items-center gap-3 shrink-0 mr-2 cursor-pointer hover:opacity-80 transition duration-200" title="تعديل الحساب">
+    <span id="user-display-name" class="text-xs font-semibold hidden md:inline text-spotifyTextMuted">مستمع كريم</span>
+    <div id="user-avatar-container" class="w-8 h-8 rounded-full bg-[#242424] border border-[#333] flex items-center justify-center text-xs font-bold text-white overflow-hidden">
+        <span id="user-avatar-letter">م</span>
+    </div>
+</div>
+</header>
+
+
+
+
+            <!-- محتويات الصفحات -->
+            <div id="content-area" class="p-4 md:p-6 relative">
                 
-                filteredChannels = allChannels;
-                renderList();
-                loadingOverlay.style.display = 'none';
+                
+         <!-- سبينر تحميل التبويبات المشترك المضاف -->
+                <div id="tab-loader" class="hidden flex flex-col items-center justify-center py-32 gap-4">
+                    <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-spotifyGreen"></div>
+                    <p class="text-spotifyGreen text-xs font-semibold animate-pulse tracking-wide">جاري التحميل...</p>
+                </div>       
+                
+                
+                <!-- 1. صفحة الرئيسية -->
+                <div id="tab-home" class="tab-content flex flex-col gap-8">
+                    <div>
+                        <h1 id="greeting-text" class="text-2xl md:text-3xl font-extrabold mb-6">مرحباً بك</h1>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="recent-grid">
+                            <!-- سيتم ملؤه برمجياً بقراء مقترحين -->
+                        </div>
+                    </div>
 
-                // تشغيل القناة الأولى تلقائياً
-                setTimeout(() => {
-                    const suggestions = allChannels.filter(c => SUGGESTED_SET.has(c.name));
-                    const play = suggestions.length ? suggestions[0] : allChannels[0];
-                    if(play) loadChannel(play.url, play.name);
-                }, 600);
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold mb-4">قراء متميزون مقترحون</h2>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4" id="suggested-reciters">
+                            <!-- بطاقات قراء دائرية -->
+                        </div>
+                    </div>
 
-            } catch (e) {
-                document.querySelector('.spinner').style.borderColor = 'red';
-                document.querySelector('#loading-overlay div:last-child').textContent = "خطأ في اتصال النظام";
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold mb-4">إذاعات مميزة</h2>
+                        <div class="flex flex-col gap-2" id="suggested-radios">
+    <!-- بطاقات إذاعات مربعة -->
+</div>
+                            <!-- بطاقات إذاعات مربعة -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. صفحة القراء المحدثة بجوانب متناسقة (معدلة التقسيم) -->
+<div id="tab-reciters" class="tab-content hidden flex flex-col gap-6 max-w-7xl mx-auto w-full px-4 md:px-12 lg:px-20">
+    <h1 class="text-2xl md:text-3xl font-extrabold">استكشف القراء</h1>
+    <!-- التعديل هنا: سطر واحد للهاتف، وسطرين للشاشات الكبيرة -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4" id="reciters-grid">
+        <!-- جميع القراء -->
+    </div>
+</div>
+
+               <!-- 3. صفحة الإذاعات المحدثة بجوانب متناسقة -->
+<div id="tab-radios" class="tab-content hidden flex flex-col gap-6 max-w-5xl mx-auto w-full px-4 md:px-2 lg:px-20">
+    <h1 class="text-2xl md:text-3xl font-extrabold">إذاعات القرآن الكريم </h1>
+    <div class="flex flex-col gap-2"  id="radios-grid">
+        <!-- جميع الإذاعات -->
+    </div>
+</div>
+
+
+
+
+           <!-- 4. صفحة المفضلة المحدثة بجوانب متناسقة -->
+<div id="tab-favorites" class="tab-content hidden flex flex-col gap-8 max-w-7xl mx-auto w-full px-4 md:px-12 lg:px-20">
+    <div>
+        <h1 class="text-2xl md:text-3xl font-extrabold mb-6">مكتبتك المفضلة</h1>
+        
+        <h2 class="text-xl md:text-2xl font-bold mb-4 text-spotifyGreen border-b border-spotifyBorder pb-2"><i class="fa-solid fa-microphone-lines ml-2"></i> القراء المفضلون</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mb-8" id="fav-reciters-grid">
+            <!-- القراء المفضلون -->
+        </div>
+
+        <h2 class="text-xl md:text-2xl font-bold mb-4 text-spotifyGreen border-b border-spotifyBorder pb-2"><i class="fa-solid fa-book-open-reader ml-2"></i> السور المفضلة</h2>
+        <div class="bg-spotifyLightDark rounded-lg p-3 md:p-4 mb-8">
+            <div class="flex flex-col gap-2" id="fav-surahs-list">
+                <!-- السور المفضلة -->
+            </div>
+        </div>
+
+        <h2 class="text-xl md:text-2xl font-bold mb-4 text-spotifyGreen border-b border-spotifyBorder pb-2"><i class="fa-solid fa-radio ml-2"></i> الإذاعات المفضلة</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4" id="fav-radios-grid">
+            <!-- الإذاعات المفضلة -->
+        </div>
+    </div>
+</div>
+
+
+
+
+
+                <!-- 5. صفحة تفاصيل القارئ -->
+                <div id="tab-reciter-detail" class="tab-content hidden flex flex-col gap-6">
+                    <div id="reciter-banner" class="rounded-xl p-6 md:p-8 flex flex-col md:flex-row items-center md:items-end gap-6 bg-gradient-to-t from-black/85 to-transparent min-h-[250px] text-center md:text-right">
+                        <div id="reciter-avatar-large" class="w-28 h-28 md:w-36 md:h-36 rounded-full flex items-center justify-center text-4xl md:text-5xl font-bold shadow-2xl shrink-0">
+                            <!-- حرف القارئ -->
+                        </div>
+                        <div class="flex-1 w-full overflow-hidden">
+                            <span class="text-xs uppercase font-extrabold text-spotifyGreen">قارئ معتمد</span>
+                            <h1 id="reciter-name-large" class="text-2xl md:text-5xl font-black mt-2 mb-4 leading-tight truncate">اسم القارئ</h1>
+                            <div class="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
+                                <span id="reciter-surah-count" class="text-sm text-spotifyTextMuted">114 سورة</span>
+                                <div class="relative w-48">
+                                    <select id="moshaf-select" class="w-full bg-spotifyLightDark border border-spotifyBorder text-white rounded-md text-xs px-3 py-1.5 focus:outline-none cursor-pointer">
+                                        <!-- خيارات الروايات -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/25 rounded-lg p-4 md:p-6">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <button id="play-all-btn" class="w-12 h-12 rounded-full bg-spotifyGreen text-black flex items-center justify-center text-lg hover:scale-105 transition active:scale-95 focus:outline-none shadow-md">
+                                    <i class="fa-solid fa-play mr-1"></i>
+                                </button>
+                                <button id="fav-reciter-toggle" class="text-2xl text-spotifyTextMuted hover:text-white transition focus:outline-none">
+                                    <i class="fa-regular fa-heart"></i>
+                                </button>
+                            </div>
+                            <input id="search-surah-list" type="text" placeholder="ابحث في سور هذا القارئ..." class="bg-spotifyLightDark text-xs rounded-full border border-spotifyBorder text-white px-4 py-2.5 w-full sm:w-64 focus:outline-none">
+                        </div>
+
+                        <!-- جدول السور -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead>
+                                    <tr class="text-spotifyTextMuted border-b border-spotifyBorder pb-2 text-xs uppercase tracking-wider">
+                                        <th class="py-2 w-12 text-center">#</th>
+                                        <th class="py-2">اسم السورة</th>
+                                        <th class="py-2 hidden md:table-cell">النوع</th>
+                                        <th class="py-2 w-16 text-center">المفضلة</th>
+                                        <th class="py-2 w-16 text-center">تشغيل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="surahs-tbody" class="divide-y divide-[#282828]/20">
+                                    <!-- سور القارئ -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- مشغل الوسائط السفلي المحسن -->
+    <div id="player-bar" class="fixed bottom-16 md:bottom-0 left-0 right-0 h-auto md:h-24 bg-[#181818] border-t border-spotifyBorder px-4 py-4 md:py-0 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 z-50">
+        
+        <!-- الجهة الأولى (تظهر في اليمين في المتصفح العربي): تفاصيل المقطع الحالي -->
+        <div class="flex items-center justify-between md:justify-start gap-3 w-full md:w-1/3">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div id="player-track-avatar" class="w-12 h-12 rounded-md bg-gradient-to-br from-green-600 to-teal-800 flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">
+                    ق
+                </div>
+                <div class="overflow-hidden">
+                    <h4 id="player-track-title" class="text-sm font-semibold truncate text-white w-48 sm:w-64 md:w-48">لم يتم اختيار تلاوة</h4>
+                    <p id="player-track-artist" class="text-xs text-spotifyTextMuted truncate w-48 sm:w-64 md:w-48">الرجاء اختيار قارئ أو إذاعة</p>
+                </div>
+            </div>
+            <button id="player-heart" class="text-spotifyTextMuted hover:text-white transition focus:outline-none mr-auto md:mr-3">
+                <i class="fa-regular fa-heart text-lg"></i>
+            </button>
+            
+            
+            <button id="minimize-btn" class="text-spotifyTextMuted hover:text-white transition focus:outline-none text-base mr-2" title="تنزيل المشغل"> <i class="fa-solid fa-chevron-down"></i> </button>
+            
+            
+        </div>
+
+        <!-- الجهة الوسطى: أزرار التحكم وشريط تقدم الوقت -->
+        <div class="flex flex-col items-center gap-3 w-full md:w-1/3">
+            <!-- أزرار التحكم المحدثة وعكس الأيقونات -->
+            <div class="flex items-center gap-5 justify-center">
+                <!-- التشغيل العشوائي -->
+                <button id="shuffle-btn" class="text-spotifyTextMuted hover:text-white text-sm transition focus:outline-none" title="تشغيل عشوائي">
+                    <i class="fa-solid fa-random"></i>
+                </button>
+                
+               <!-- زر السورة التالية (يشير لليسار في الواجهة العربية) -->
+                <button id="next-btn" class="text-spotifyTextMuted hover:text-white text-lg transition focus:outline-none" title="السورة التالية">
+                    <i class="fa-solid fa-step-forward"></i>
+                </button>
+              
+              
+                
+                <!-- زر التشغيل / الإيقاف المؤقت -->
+                <button id="play-pause-btn" class="w-12 h-12 rounded-full bg-white text-black flex items-center justify-center text-lg hover:scale-105 active:scale-95 transition focus:outline-none shadow-md" title="تشغيل / إيقاف">
+                    <i class="fa-solid fa-play mr-0.5"></i>
+                </button>
+                
+                <!-- زر السورة السابقة (يشير لليمين في الواجهة العربية) -->
+                <button id="prev-btn" class="text-spotifyTextMuted hover:text-white text-lg transition focus:outline-none" title="السورة السابقة">
+                    <i class="fa-solid fa-step-backward"></i>
+                </button>
+              
+              
+                <!-- التكرار -->
+                <button id="repeat-btn" class="text-spotifyTextMuted hover:text-white text-sm transition focus:outline-none" title="تكرار">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+
+               
+            </div>
+
+            <!-- شريط تقدم الوقت وتمريره (الاتجاه ثابت من اليسار لليمين لضمان دقة الريندر) -->
+            <div id="timeline-container" class="flex items-center gap-3 w-full" dir="ltr">
+                <span id="current-time" class="text-xs text-spotifyTextMuted w-10 text-left">0:00</span>
+                <input type="range" id="progress-bar" min="0" max="100" value="0" class="flex-grow cursor-pointer">
+                <span id="total-time" class="text-xs text-spotifyTextMuted w-10 text-right">0:00</span>
+            </div>
+            <!-- شارة البث المباشر للإذاعة -->
+            <div id="live-badge" class="hidden items-center gap-2 text-xs text-red-500 font-bold animate-pulse">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                <span>بث مباشر</span>
+            </div>
+        </div>
+
+        <!-- الجهة اليسرى: التحكم الكامل بالصوت في شريط مصغر للغاية -->
+        <div class="flex items-center justify-center md:justify-end gap-3 w-full md:w-1/3 border-t border-spotifyBorder/30 pt-3 md:pt-0 md:border-none" dir="ltr">
+            
+            
+            <button id="mute-btn" class="text-spotifyTextMuted hover:text-white transition focus:outline-none text-base">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <!-- الحجم مصغر بعرض w-16 في الموبايل و w-20 في الشاشة الكبيرة ليكون غاية في النعومة والدقة -->
+            <input type="range" id="volume-bar" min="0" max="100" value="80" class="w-16 md:w-20 cursor-pointer">
+        </div>
+    </div>
+
+    <!-- شريط التنقل السفلي (نسخة الهاتف المحمول فقط) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-black border-t border-spotifyBorder flex items-center justify-around z-50 text-xs text-spotifyTextMuted">
+        <button onclick="switchTab('home')" class="nav-mobile-btn flex flex-col items-center gap-1 py-1 focus:outline-none">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button onclick="switchTab('reciters')" class="nav-mobile-btn flex flex-col items-center gap-1 py-1 focus:outline-none">
+            <i class="fa-solid fa-microphone-lines text-lg"></i>
+            <span>القراء</span>
+        </button>
+        <button onclick="switchTab('radios')" class="nav-mobile-btn flex flex-col items-center gap-1 py-1 focus:outline-none">
+            <i class="fa-solid fa-radio text-lg"></i>
+            <span>الإذاعات</span>
+        </button>
+        <button onclick="switchTab('favorites')" class="nav-mobile-btn flex flex-col items-center gap-1 py-1 focus:outline-none">
+            <i class="fa-solid fa-heart text-lg"></i>
+            <span>المفضلة</span>
+        </button>
+    </nav>
+
+    <!-- نظام التنبيهات المنبثقة (Toast) -->
+    <div id="toast" class="fixed bottom-64 md:bottom-28 left-1/2 transform -translate-x-1/2 bg-spotifyGreen text-black font-semibold text-xs md:text-sm px-6 py-3 rounded-full shadow-2xl transition-all duration-300 opacity-0 translate-y-4 z-50 pointer-events-none whitespace-nowrap">
+        تنبيه مخصص
+    </div>
+
+
+
+
+
+
+
+
+
+<!-- نافذة تعديل البروفايل المنبثقة (Profile Modal) -->
+<div id="profile-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[110] hidden backdrop-blur-sm">
+    <div class="bg-[#181818] border border-spotifyBorder w-11/12 max-w-md rounded-xl p-6 shadow-2xl flex flex-col gap-5 text-right">
+        <h3 class="text-lg font-bold text-white border-b border-spotifyBorder pb-2">تعديل الملف الشخصي</h3>
+        
+        <!-- معاينة الصورة الشخصية وتغييرها -->
+        <div class="flex flex-col items-center gap-3">
+            <div id="modal-avatar-preview" class="w-20 h-20 rounded-full bg-[#242424] border-2 border-spotifyGreen flex items-center justify-center text-2xl font-bold text-white overflow-hidden">
+                <span id="modal-avatar-letter">م</span>
+            </div>
+            <label class="cursor-pointer bg-[#242424] text-spotifyGreen hover:bg-spotifyBorder border border-spotifyBorder text-xs px-3 py-1.5 rounded-full font-semibold transition">
+                <span>اختر صورة</span>
+                <input type="file" id="avatar-input" accept="image/*" class="hidden">
+            </label>
+        </div>
+
+        <!-- حقل تعديل الاسم -->
+        <div class="flex flex-col gap-2">
+            <label for="profile-name-input" class="text-xs text-spotifyTextMuted">الاسم</label>
+            <input type="text" id="profile-name-input" placeholder="اسمك الكريم" class="w-full bg-[#242424] border border-[#333] text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-spotifyGreen">
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="flex gap-3 justify-end mt-2">
+            <button onclick="closeProfileModal()" class="px-4 py-2 rounded-full text-xs text-spotifyTextMuted hover:text-white transition">إلغاء</button>
+            <button onclick="saveUserProfile()" class="px-5 py-2 bg-spotifyGreen hover:bg-spotifyHover text-black font-bold text-xs rounded-full transition">حفظ التغييرات</button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+<!-- زر استعادة مشغل الصوت العائم والمتحرك -->
+<button id="restore-player-btn" class="fixed bottom-20 md:bottom-6 left-6 w-12 h-12 rounded-full bg-spotifyGreen text-black flex items-center justify-center text-lg hover:scale-110 active:scale-95 transition shadow-2xl z-50 opacity-0 pointer-events-none translate-y-6 scale-75" title="استعادة المشغل">
+    <div class="relative flex items-center justify-center">
+        <!-- أيقونة نوتة موسيقية تدور ببطء -->
+        <i class="fa-solid fa-compact-disc animate-spin-slow text-xl"></i>
+        
+    </div>
+</button>
+
+
+    <!-- ملف السكريبت -->
+    <script>
+        // تعريف المتغيرات وحالة التطبيق
+        let allReciters = [];
+        let allRadios = [];
+        let surahMap = {};
+        let favorites = { reciters: [], surahs: [], radios: [] };
+        
+        let currentTrack = null; 
+        let playbackQueue = [];
+        let currentQueueIndex = -1;
+        let isShuffle = false;
+        let isRepeat = false;
+        let userProfile = { name: "مستمع كريم", avatar: "" };
+        let tempAvatarBase64 = null; 
+        let tabHistory = [];       
+        let tabForwardHistory = []; 
+        
+        
+
+        // تهيئة محرك مشغل الصوت
+        const audio = new Audio();
+        audio.volume = 0.8;
+
+        // عناصر واجهة المستخدم المستهدفة برمجياً
+        const loader = document.getElementById('loader');
+        const searchContainer = document.getElementById('search-container');
+        const searchInput = document.getElementById('search-input');
+        const greetingText = document.getElementById('greeting-text');
+        
+        // أزرار المشغل وعناصره
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const repeatBtn = document.getElementById('repeat-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeText = document.getElementById('current-time');
+        const totalTimeText = document.getElementById('total-time');
+        const timelineContainer = document.getElementById('timeline-container');
+        const liveBadge = document.getElementById('live-badge');
+        const volumeBar = document.getElementById('volume-bar');
+        const muteBtn = document.getElementById('mute-btn');
+        
+        const playerTrackAvatar = document.getElementById('player-track-avatar');
+        const playerTrackTitle = document.getElementById('player-track-title');
+        const playerTrackArtist = document.getElementById('player-track-artist');
+        const playerHeart = document.getElementById('player-heart');
+        const toast = document.getElementById('toast');
+
+        // بدء تشغيل التطبيق وجلب البيانات عند اكتمال تحميل المستند
+        window.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            setGreeting();
+            loadFavoritesFromStorage();
+            loadProfile();
+            
+            // تهيئة القيمة البصرية الملونة الافتراضية لشريط الصوت المحدث
+            volumeBar.style.setProperty('--volume-percent', '80%');
+            
+            try {
+                // 1. جلب فهرس السور
+                await fetchSurahs();
+                // 2. جلب القراء
+                await fetchReciters();
+                // 3. جلب الإذاعات المباشرة
+                await fetchRadios();
+                
+                // إخفاء الـ Loader مع تأثير حركي
+                loader.classList.add('opacity-0');
+                setTimeout(() => loader.style.display = 'none', 500);
+
+               // تهيئة الصفحة الرئيسية وتنشيط لون التبويب تلقائياً
+                switchTab('home');
+                setupSearchEvent();
+                setupPlayerEvents();
+                updateSidebarFavorites();
+                
+            } catch (error) {
+                console.error("خطأ أثناء الاتصال بالـ API:", error);
+                showToast("حدث خطأ في جلب البيانات، يرجى إعادة المحاولة.", 'error');
             }
         }
 
-        window.loadChannel = function(url, name) {
-            if(connectionTimeout) clearTimeout(connectionTimeout);
+        // تحديد التحية بناءً على توقيت المستخدم المحلي
+        function setGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) {
+                greetingText.textContent = "صباح الخير";
+            } else {
+                greetingText.textContent = "مساء الخير";
+            }
+        }
+
+        // جلب أسماء السور من API
+        async function fetchSurahs() {
+            const response = await fetch('https://mp3quran.net/api/v3/suwar?language=ar');
+            const data = await response.json();
+            data.suwar.forEach(s => {
+                surahMap[s.id] = {
+                    name: s.name.trim(),
+                    type: s.makkia === 1 ? 'مكية' : 'مدنية'
+                };
+            });
+        }
+
+
+
+
+
+      // جلب قائمة القراء من API وترتيبهم أبجدياً
+        async function fetchReciters() {
+            const response = await fetch('https://mp3quran.net/api/v3/reciters?language=ar');
+            const data = await response.json();
+            allReciters = data.reciters || [];
             
-            document.getElementById('info-title').textContent = name;
-            document.getElementById('connection-status').textContent = "جاري الاتصال...";
-            document.getElementById('connection-status').style.color = "yellow";
+            // ترتيب القراء أبجدياً باللغة العربية مع إزالة الفراغات الجانبية إن وجدت
+            allReciters.sort((a, b) => {
+                return a.name.trim().localeCompare(b.name.trim(), 'ar');
+            });
+        }
+        
 
-            if (hls) { hls.destroy(); hls = null; }
+        // جلب قائمة الإذاعات من API
+        async function fetchRadios() {
+            const response = await fetch('https://mp3quran.net/api/v3/radios?language=ar');
+            const data = await response.json();
+            allRadios = data.radios || [];
+        }
 
-            connectionTimeout = setTimeout(() => {
-                document.getElementById('connection-status').textContent = "انتهت المهلة";
-                document.getElementById('connection-status').style.color = "#ff4444";
-            }, 12000);
-
-            if (Hls.isSupported()) {
-                hls = new Hls({ enableWorker: true });
-                hls.loadSource(url);
-                hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    clearTimeout(connectionTimeout);
-                    video.play().catch(() => {});
-                });
-                hls.on(Hls.Events.ERROR, (e,d) => { if(d.fatal) hls.destroy(); });
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = url;
-                video.addEventListener('loadedmetadata', () => {
-                    clearTimeout(connectionTimeout);
-                    video.play();
-                });
+        // توليد لون جراديانت عشوائي ثابت يعتمد على الاسم
+        function getGradientByName(name) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
             }
+            const gradients = [
+                
+                'from-[#243B55] to-[#2a2a2a]'
+            ];
+            const index = Math.abs(hash) % gradients.length;
+            return gradients[index];
+        }
 
-            video.onplaying = () => {
-                clearTimeout(connectionTimeout);
-                document.getElementById('connection-status').textContent = "مباشر LIVE";
-                document.getElementById('connection-status').style.color = "#39ff14";
-            };
-        };
 
-        window.applyFilter = function(mode) {
-            currentFilterMode = mode;
-            visibleLimit = PAGE_SIZE;
-            document.getElementById('btn-all').className = mode === 'all' ? 'tab-btn active' : 'tab-btn';
-            document.getElementById('btn-suggestions').className = mode === 'suggestions' ? 'tab-btn active' : 'tab-btn';
 
-            if (mode === 'all') {
-                filteredChannels = allChannels;
-            } else if (mode === 'suggestions') {
-                filteredChannels = allChannels.filter(c => SUGGESTED_SET.has(c.name));
-            }
-            renderList();
-        };
 
-        function renderList() {
-            channelListEl.innerHTML = '';
-            document.getElementById('channel-count').textContent = filteredChannels.length;
+
+
+      // التنقل والتبديل بين التبويبات بنمط Single Page App مع التلوين والتحميل والتاريخ
+let activeTab = 'home';
+function switchTab(tabId, pushToHistory = true) {
+    // إذا كان المستخدم يطلب نفس التبويب الحالي، لا نفعل شيئاً
+    if (activeTab === tabId && tabHistory.length > 0) return;
+
+    // حفظ التبويب الحالي في تاريخ الرجوع قبل الانتقال للتبويب الجديد
+    if (pushToHistory && activeTab !== tabId) {
+        tabHistory.push(activeTab);
+        tabForwardHistory = []; // تصفير التقدم للأمام عند حدوث تنقل يدوي جديد
+    }
+
+    activeTab = tabId;
+    
+    // تحديث تفعيل وتعطيل أزرار الأسهم بصرياً
+    updateHistoryButtons();
+
+    // إعادة تعيين ألوان جميع أزرار التنقل (للحاسوب والهاتف) إلى اللون الرمادي المطفأ
+    document.querySelectorAll('.nav-link, .nav-mobile-btn').forEach(btn => {
+        btn.classList.add('text-spotifyTextMuted');
+        btn.classList.remove('text-spotifyGreen', 'text-white');
+    });
+
+    // البحث عن الزر النشط (للحاسوب أو الهاتف) وتلوينه بالأخضر المفعّل
+    document.querySelectorAll('.nav-link, .nav-mobile-btn').forEach(btn => {
+        const onclickAttr = btn.getAttribute('onclick');
+        if (onclickAttr && onclickAttr.includes(`'${tabId}'`)) {
+            btn.classList.remove('text-spotifyTextMuted');
+            btn.classList.add('text-spotifyGreen');
+        }
+    });
+
+    // إظهار حقل البحث فقط عند تصفح القراء أو الإذاعات
+    if (tabId === 'reciters' || tabId === 'radios') {
+        searchContainer.classList.remove('hidden');
+        searchInput.value = '';
+        searchInput.placeholder = tabId === 'reciters' ? "ابحث عن قارئ..." : "ابحث عن إذاعة...";
+    } else {
+        searchContainer.classList.add('hidden');
+    }
+
+    // إخفاء جميع محتويات التبويبات أولاً
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+
+    // إظهار سبينر التحميل الفرعي
+    const tabLoader = document.getElementById('tab-loader');
+    if (tabLoader) {
+        tabLoader.classList.remove('hidden');
+    }
+
+    // محاكاة تحميل خفيف وسريع (350ms)
+    setTimeout(() => {
+        // إخفاء سبينر التحميل
+        if (tabLoader) {
+            tabLoader.classList.add('hidden');
+        }
+
+        // إظهار التبويب المطلوب
+        const activeEl = document.getElementById(`tab-${tabId}`);
+        if (activeEl) {
+            activeEl.classList.remove('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        // بناء وعرض البيانات بناءً على التبويب المحدد
+        if (tabId === 'home') renderHome();
+        else if (tabId === 'reciters') renderReciters(allReciters);
+        else if (tabId === 'radios') renderRadios(allRadios);
+        else if (tabId === 'favorites') renderFavorites();
+    }, 350); 
+}
+
+
+
+
+        // إعداد الحدث البرمجي لمربع البحث
+        function setupSearchEvent() {
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                if (activeTab === 'reciters') {
+                    const filtered = allReciters.filter(r => r.name.toLowerCase().includes(query));
+                    renderReciters(filtered);
+                } else if (activeTab === 'radios') {
+                    const filtered = allRadios.filter(r => r.name.toLowerCase().includes(query));
+                    renderRadios(filtered);
+                }
+            });
+        }
+
+        // بناء الصفحة الرئيسية
+        function renderHome() {
+            const recentGrid = document.getElementById('recent-grid');
+            recentGrid.innerHTML = '';
             
-            const subset = filteredChannels.slice(0, visibleLimit);
-            if(!subset.length) { 
-                channelListEl.innerHTML = '<li style="padding:30px;text-align:center;color:#666;">لم يتم العثور على قنوات</li>'; 
-                return; 
-            }
-
-            const frag = document.createDocumentFragment();
-            subset.forEach(c => {
-                const li = document.createElement('li');
-                li.className = 'channel-item';
-                li.innerHTML = `
-                    <img src="${c.logo}" class="channel-logo" onerror="this.style.display='none'">
-                    <div class="channel-info">
-                        <div>${c.name}</div>
-                        <div>${c.group}</div>
+            const topReciterNames = ["عبد الباسط", "العفاسي", "الغامدي", "المعيقلي", "أحمد العجمي", "ياسر الدوسري"];
+            const matchedReciters = allReciters.filter(r => topReciterNames.some(name => r.name.includes(name))).slice(0, 6);
+            
+            matchedReciters.forEach(reciter => {
+                const grad = getGradientByName(reciter.name);
+                const char = reciter.name.trim().charAt(0);
+                
+                recentGrid.innerHTML += `
+                    <div onclick="openReciter(${reciter.id})" class="flex items-center bg-[#282828]/40 hover:bg-[#282828]/80 transition duration-300 rounded-md overflow-hidden cursor-pointer group relative">
+                        <div class="w-16 h-16 bg-gradient-to-br ${grad} flex items-center justify-center font-bold text-white text-xl shrink-0">
+                            ${char}
+                        </div>
+                        <div class="p-3 font-bold truncate flex-1 text-sm">${reciter.name}</div>
+                        <button class="absolute left-3 w-8 h-8 rounded-full bg-spotifyGreen text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 shadow-xl focus:outline-none">
+                            <i class="fa-solid fa-play text-xs"></i>
+                        </button>
                     </div>
                 `;
-                li.onclick = () => {
-                    document.querySelectorAll('.channel-item').forEach(e => e.classList.remove('active'));
-                    li.classList.add('active');
-                    loadChannel(c.url, c.name);
-
-                    // إذا كان العرض على الهاتف، ينقل المستخدم تلقائياً لتبويب المشغل عند اختيار القناة
-                    if(window.innerWidth <= 900) {
-                        switchMobileView('player');
-                    }
-                };
-                frag.appendChild(li);
             });
-            channelListEl.appendChild(frag);
+
+            // 2. قراء متميزون
+            const suggestedReciters = document.getElementById('suggested-reciters');
+            suggestedReciters.innerHTML = '';
+            const suggestions = allReciters.slice(10, 16);
+            suggestions.forEach(reciter => {
+                const grad = getGradientByName(reciter.name);
+                const char = reciter.name.trim().charAt(0);
+                suggestedReciters.innerHTML += `
+                    <div onclick="openReciter(${reciter.id})" class="bg-spotifyLightDark p-4 rounded-md hover:bg-spotifyBorder transition duration-300 cursor-pointer group text-center">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-br ${grad} flex items-center justify-center text-2xl font-bold shadow-lg mx-auto mb-4 relative">
+                            ${char}
+                            <button class="absolute bottom-1 left-1 w-7 h-7 rounded-full bg-spotifyGreen text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 shadow-xl focus:outline-none">
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-bold text-xs truncate text-white mb-1">${reciter.name}</h3>
+                        <p class="text-[10px] text-spotifyTextMuted">قارئ</p>
+                    </div>
+                `;
+            });
+
+            // 3. إذاعات مباشرة مميزة (بشكل طولي متناسق)
+const suggestedRadios = document.getElementById('suggested-radios');
+suggestedRadios.innerHTML = '';
+allRadios.slice(0, 6).forEach(radio => {
+    suggestedRadios.innerHTML += `
+        <div onclick="playRadio(${radio.id})" class="bg-spotifyLightDark hover:bg-[#282828] p-3 rounded-md flex items-center gap-4 cursor-pointer transition duration-200 group">
+            <!-- الأيقونة في اليمين -->
+            <div class="w-10 h-10 rounded-full bg-spotifyGreen/15 text-spotifyGreen flex items-center justify-center shrink-0 group-hover:bg-spotifyGreen group-hover:text-black transition duration-200">
+                <i class="fa-solid fa-radio text-sm"></i>
+            </div>
+            <!-- اسم الإذاعة -->
+            <span class="font-bold text-xs sm:text-sm text-white truncate">${radio.name}</span>
+        </div>
+    `;
+});
+}
+
+
+
+
+
+
+        // بناء صفحة القراء العامة بالتنسيق العرضي الجديد (مطابق للصورة)
+        function renderReciters(recitersList) {
+            const grid = document.getElementById('reciters-grid');
+            grid.innerHTML = '';
             
-            if(filteredChannels.length > visibleLimit) {
-                const btn = document.createElement('button');
-                btn.className = 'load-more';
-                btn.textContent = "تحميل المزيد من القنوات...";
-                btn.onclick = () => { visibleLimit += PAGE_SIZE; renderList(); };
-                channelListEl.appendChild(btn);
+            if (recitersList.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center text-spotifyTextMuted py-8">لا يوجد قراء يطابقون البحث</div>`;
+                return;
+            }
+
+            recitersList.forEach(reciter => {
+                const grad = getGradientByName(reciter.name);
+                const char = reciter.name.trim().charAt(0);
+                
+                grid.innerHTML += `
+                    <div onclick="openReciter(${reciter.id})" class="bg-spotifyLightDark/50 hover:bg-spotifyBorder transition duration-200 rounded-xl overflow-hidden cursor-pointer flex items-center justify-between h-20 group relative border border-spotifyBorder/20">
+                        
+                    
+                        
+                        <!-- مربع التدرج الملون للحرف الأول في اليمين تماماً (يأخذ الارتفاع الكامل للبطاقة) -->
+             <div class="w-16 h-full bg-gradient-to-br ${grad} flex items-center justify-center text-white text-xl sm:text-2xl font-bold shrink-0">
+                            ${char}
+                        </div>
+                        
+                        
+                        
+                     <!-- اسم القارئ في اليسار محاذي لليمين -->
+                        <div class="px-6 font-bold text-sm sm:text-base text-white truncate flex-1 text-right">
+                            ${reciter.name}
+                        </div>       
+                        
+                        
+                    </div>
+                `;
+            });
+        }
+
+
+
+
+
+
+       // بناء صفحة الإذاعات العامة بشكل طولي
+function renderRadios(radiosList) {
+    const grid = document.getElementById('radios-grid');
+    grid.innerHTML = '';
+
+    if (radiosList.length === 0) {
+        grid.innerHTML = `<div class="text-center text-spotifyTextMuted py-8">لا توجد إذاعات تطابق البحث</div>`;
+        return;
+    }
+
+    radiosList.forEach(radio => {
+        grid.innerHTML += `
+            <div onclick="playRadio(${radio.id})" class="bg-[#181818] hover:bg-[#282828] p-3 rounded-md flex items-center gap-4 cursor-pointer transition duration-200 group">
+                <!-- الأيقونة تظهر في اليمين تلقائياً بسبب خاصية الاتجاه RTL -->
+                <div class="w-10 h-10 rounded-full bg-spotifyGreen/15 text-spotifyGreen flex items-center justify-center shrink-0 group-hover:bg-spotifyGreen group-hover:text-black transition duration-200">
+                    <i class="fa-solid fa-radio text-sm"></i>
+                </div>
+                <!-- اسم الإذاعة -->
+                <span class="font-bold text-xs sm:text-sm text-white truncate">${radio.name}</span>
+            </div>
+        `;
+    });
+}
+
+        // فتح صفحة تفاصيل القارئ ورواياته
+        let activeReciter = null;
+        let activeMoshaf = null;
+
+        function openReciter(reciterId) {
+            const reciter = allReciters.find(r => r.id === reciterId);
+            if (!reciter) return;
+
+            activeReciter = reciter;
+            switchTab('reciter-detail');
+
+            const banner = document.getElementById('reciter-banner');
+            const grad = getGradientByName(reciter.name);
+            banner.className = `rounded-xl p-6 md:p-8 flex flex-col md:flex-row items-center md:items-end gap-6 bg-gradient-to-br ${grad} min-h-[250px] shadow-lg text-center md:text-right`;
+
+            const avatar = document.getElementById('reciter-avatar-large');
+            avatar.className = `w-28 h-28 md:w-36 md:h-36 rounded-full bg-white/20 flex items-center justify-center text-4xl md:text-5xl font-bold shadow-2xl shrink-0 backdrop-blur-sm`;
+            avatar.textContent = reciter.name.trim().charAt(0);
+
+            document.getElementById('reciter-name-large').textContent = reciter.name;
+
+            const select = document.getElementById('moshaf-select');
+            select.innerHTML = '';
+            
+            if (reciter.moshaf && reciter.moshaf.length > 0) {
+                reciter.moshaf.forEach((m, idx) => {
+                    select.innerHTML += `<option value="${idx}">${m.name}</option>`;
+                });
+                
+                activeMoshaf = reciter.moshaf[0];
+                renderSurahList(activeMoshaf);
+            } else {
+                select.innerHTML = `<option>لا يوجد مصاحف متوفرة</option>`;
+                document.getElementById('surahs-tbody').innerHTML = `<tr><td colspan="5" class="text-center py-8 text-spotifyTextMuted">لا يوجد محتوى متوفر حالياً لهذا القارئ</td></tr>`;
+            }
+
+            updateFavReciterButton();
+
+            select.onchange = (e) => {
+                const idx = parseInt(e.target.value);
+                activeMoshaf = reciter.moshaf[idx];
+                renderSurahList(activeMoshaf);
+            };
+
+            const searchSurahInput = document.getElementById('search-surah-list');
+            searchSurahInput.value = '';
+            searchSurahInput.oninput = (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                renderSurahList(activeMoshaf, query);
+            };
+
+            document.getElementById('play-all-btn').onclick = () => {
+                if (activeMoshaf) {
+                    playSurahFromList(activeMoshaf, getSurahIds(activeMoshaf)[0]);
+                }
+            };
+        }
+
+        function getSurahIds(moshaf) {
+            if (!moshaf || !moshaf.surah_list) return [];
+            if (typeof moshaf.surah_list === 'string') {
+                return moshaf.surah_list.split(',').map(Number).filter(id => !isNaN(id));
+            }
+            return Array.isArray(moshaf.surah_list) ? moshaf.surah_list.map(Number) : [];
+        }
+
+        // بناء قائمة السور
+        function renderSurahList(moshaf, query = '') {
+            const tbody = document.getElementById('surahs-tbody');
+            tbody.innerHTML = '';
+
+            const surahIds = getSurahIds(moshaf);
+            document.getElementById('reciter-surah-count').textContent = `${surahIds.length} سورة متوفرة`;
+
+            let renderedCount = 0;
+            surahIds.forEach((surahId) => {
+                const sName = getSurahName(surahId);
+                const sType = getSurahType(surahId);
+
+                if (query !== '' && !sName.toLowerCase().includes(query)) return;
+
+                renderedCount++;
+                const isFavorite = isSurahFav(activeReciter.id, moshaf.id, surahId);
+                const heartClass = isFavorite ? 'fa-solid text-spotifyGreen' : 'fa-regular';
+
+                const isPlayingNow = currentTrack && currentTrack.type === 'surah' && 
+                                     currentTrack.id === surahId && 
+                                     currentTrack.reciter.id === activeReciter.id && 
+                                     currentTrack.moshaf.id === moshaf.id;
+
+                const rowClass = isPlayingNow ? 'text-spotifyGreen' : 'hover:bg-[#282828]/40';
+                const playIcon = isPlayingNow && !audio.paused ? 'fa-pause' : 'fa-play';
+
+                tbody.innerHTML += `
+                    <tr class="surah-row transition duration-200 border-b border-[#282828]/10 group ${rowClass}" data-surah-id="${surahId}">
+                        <td class="py-3 text-center text-spotifyTextMuted w-12 font-semibold text-xs">
+                            <span class="group-hover:hidden">${renderedCount}</span>
+                            <button onclick="playSurahFromList(activeMoshaf, ${surahId})" class="hidden group-hover:inline-block focus:outline-none"><i class="fa-solid ${playIcon} text-[10px]"></i></button>
+                        </td>
+                        <td class="py-3 font-semibold text-xs sm:text-sm cursor-pointer" onclick="playSurahFromList(activeMoshaf, ${surahId})">${sName}</td>
+                        <td class="py-3 hidden md:table-cell text-xs text-spotifyTextMuted">${sType}</td>
+                        <td class="py-3 text-center">
+                            <button onclick="toggleFavSurah(${activeReciter.id}, ${moshaf.id}, ${surahId})" class="text-spotifyTextMuted hover:text-white transition focus:outline-none">
+                                <i class="${heartClass} fa-heart text-sm"></i>
+                            </button>
+                        </td>
+                        <td class="py-3 text-center">
+                            <button onclick="playSurahFromList(activeMoshaf, ${surahId})" class="w-7 h-7 rounded-full bg-spotifyGreen text-black flex items-center justify-center hover:scale-105 active:scale-95 transition mx-auto focus:outline-none">
+                                <i class="fa-solid ${playIcon} text-[10px]"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (renderedCount === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-spotifyTextMuted">لم يتم العثور على سور تطابق البحث</td></tr>`;
             }
         }
 
-        /* --- تحسينات وظائف البحث والإلغاء السريع --- */
-        let searchDebounce = null;
-        searchInput.addEventListener('input', (e) => {
-            const val = e.target.value;
-            clearSearchBtn.style.display = val.length > 0 ? 'block' : 'none';
+        function getSurahName(id) {
+            return surahMap[id]?.name || `سورة رقم ${id}`;
+        }
 
-            clearTimeout(searchDebounce);
-            searchDebounce = setTimeout(() => {
-                const query = val.toLowerCase().trim();
-                visibleLimit = PAGE_SIZE;
-                
-                if(!query) return applyFilter(currentFilterMode);
-                
-                const source = currentFilterMode === 'suggestions' ? allChannels.filter(c => SUGGESTED_SET.has(c.name)) : allChannels;
-                filteredChannels = source.filter(c => c.name.toLowerCase().includes(query) || c.group.toLowerCase().includes(query));
-                renderList();
-            }, 150); // استجابة سريعة جداً
-        });
+        // الحصول على نوع السورة
+        function getSurahType(id) {
+            return surahMap[id]?.type || `قرآن كريم`;
+        }
 
-        clearSearchBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            clearSearchBtn.style.display = 'none';
-            applyFilter(currentFilterMode);
-            searchInput.focus();
-        });
+        // تشغيل سورة محددة من القائمة
+        function playSurahFromList(moshaf, surahId) {
+            const surahIds = getSurahIds(moshaf);
+            
+            playbackQueue = surahIds.map(id => ({
+                type: 'surah',
+                id: id,
+                title: getSurahName(id),
+                subtitle: activeReciter.name,
+                url: `${moshaf.server}${String(id).padStart(3, '0')}.mp3`,
+                reciter: activeReciter,
+                moshaf: moshaf
+            }));
 
-        /* --- التنقل السلس المخصص للهواتف المحمولة (Mobile Tab Switcher) --- */
-        window.switchMobileView = function(view) {
-            const leftPane = document.getElementById('left-pane');
-            const rightPane = document.getElementById('right-pane');
-            const btnPlayer = document.getElementById('mob-btn-player');
-            const btnChannels = document.getElementById('mob-btn-channels');
+            currentQueueIndex = playbackQueue.findIndex(track => track.id === surahId);
+            if (currentQueueIndex !== -1) {
+                playTrack(playbackQueue[currentQueueIndex]);
+            }
+        }
 
-            if(view === 'player') {
-                leftPane.style.display = 'flex';
-                rightPane.style.display = 'none';
-                btnPlayer.classList.add('active');
-                btnChannels.classList.remove('active');
+        // تشغيل إذاعة البث المباشر
+        function playRadio(radioId) {
+            const radio = allRadios.find(r => r.id === radioId);
+            if (!radio) return;
+
+            const track = {
+                type: 'radio',
+                id: radio.id,
+                title: radio.name,
+                subtitle: 'إذاعة مباشرة',
+                url: radio.url,
+                radio: radio
+            };
+
+            playbackQueue = [track];
+            currentQueueIndex = 0;
+            playTrack(track);
+        }
+
+        // البدء بتشغيل التلاوة المحددة
+        function playTrack(track) {
+            if (!track) return;
+            
+            if (currentTrack && currentTrack.type === track.type && currentTrack.id === track.id) {
+                togglePlay();
+                return;
+            }
+
+            currentTrack = track;
+            audio.src = track.url;
+            audio.load();
+            
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updatePlayerUI();
+                }).catch(error => {
+                    console.error("فشل في تشغيل الملف الصوتي:", error);
+                    showToast("فشل تحميل الصوت !", 'error');
+                });
+            }
+        }
+
+        function togglePlay() {
+            if (!currentTrack) return;
+            if (audio.paused) {
+                audio.play();
             } else {
-                leftPane.style.display = 'none';
-                rightPane.style.display = 'flex';
-                btnPlayer.classList.remove('active');
-                btnChannels.classList.add('active');
+                audio.pause();
+            }
+            updatePlayerPlayState();
+        }
+
+        function updatePlayerPlayState() {
+            if (audio.paused) {
+                playPauseBtn.innerHTML = '<i class="fa-solid fa-play mr-0.5"></i>';
+            } else {
+                playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+            }
+
+            if (activeTab === 'reciter-detail' && activeReciter) {
+                renderSurahList(activeMoshaf, document.getElementById('search-surah-list').value);
+            }
+            if (activeTab === 'favorites') {
+                renderFavorites();
+            }
+        }
+
+        // تحديث كامل للمشغل السفلي
+        function updatePlayerUI() {
+            updatePlayerPlayState();
+            
+            playerTrackTitle.textContent = currentTrack.title;
+            playerTrackArtist.textContent = currentTrack.subtitle;
+            
+            const grad = getGradientByName(currentTrack.title);
+            playerTrackAvatar.className = `w-12 h-12 rounded-md bg-gradient-to-br ${grad} flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0`;
+            playerTrackAvatar.textContent = currentTrack.title.trim().charAt(0);
+
+            const isFav = currentTrack.type === 'surah' ? 
+                          isSurahFav(currentTrack.reciter.id, currentTrack.moshaf.id, currentTrack.id) : 
+                          isRadioFav(currentTrack.id);
+            
+            if (isFav) {
+                playerHeart.innerHTML = '<i class="fa-solid fa-heart text-spotifyGreen text-lg"></i>';
+            } else {
+                playerHeart.innerHTML = '<i class="fa-regular fa-heart text-lg"></i>';
+            }
+
+            if (currentTrack.type === 'radio') {
+                timelineContainer.classList.add('hidden');
+                liveBadge.classList.remove('hidden');
+                liveBadge.classList.add('flex');
+            } else {
+                timelineContainer.classList.remove('hidden');
+                liveBadge.classList.add('hidden');
+                liveBadge.classList.remove('flex');
+            }
+
+            showToast(` تشغيل: ${currentTrack.title}`);
+        }
+
+        // إعداد أحداث التحكم بالمشغل الصوتي وتحديثات أشرطة المدى التفاعلية
+        function setupPlayerEvents() {
+            // تحديث خط الوقت وتلوين الجزء المشغل
+            audio.addEventListener('timeupdate', () => {
+                if (currentTrack && currentTrack.type === 'surah' && audio.duration) {
+                    const percent = (audio.currentTime / audio.duration) * 100;
+                    progressBar.value = percent;
+                    // تلوين التدرج اللوني المتحرك ديناميكياً
+                    progressBar.style.setProperty('--percent', percent + '%');
+                    currentTimeText.textContent = formatTime(audio.currentTime);
+                }
+            });
+
+            audio.addEventListener('loadedmetadata', () => {
+                if (currentTrack && currentTrack.type === 'surah') {
+                    totalTimeText.textContent = formatTime(audio.duration);
+                }
+            });
+
+            audio.addEventListener('ended', () => {
+                handleTrackEnded();
+            });
+
+            // السحب اليدوي لشريط الوقت
+            progressBar.addEventListener('input', () => {
+                if (currentTrack && currentTrack.type === 'surah' && audio.duration) {
+                    const newTime = (progressBar.value / 100) * audio.duration;
+                    audio.currentTime = newTime;
+                    progressBar.style.setProperty('--percent', progressBar.value + '%');
+                }
+            });
+
+            playPauseBtn.onclick = togglePlay;
+            nextBtn.onclick = nextTrack;
+            prevBtn.onclick = prevTrack;
+
+            shuffleBtn.onclick = () => {
+                isShuffle = !isShuffle;
+                shuffleBtn.classList.toggle('text-spotifyGreen', isShuffle);
+                shuffleBtn.classList.toggle('text-spotifyTextMuted', !isShuffle);
+                showToast(isShuffle ? "تم تفعيل التشغيل العشوائي" : "تم إلغاء التشغيل العشوائي");
+            };
+
+            repeatBtn.onclick = () => {
+                isRepeat = !isRepeat;
+                repeatBtn.classList.toggle('text-spotifyGreen', isRepeat);
+                repeatBtn.classList.toggle('text-spotifyTextMuted', !isRepeat);
+                showToast(isRepeat ? "تم تفعيل وضع التكرار" : "تم إلغاء وضع التكرار");
+            };
+
+            muteBtn.onclick = () => {
+                audio.muted = !audio.muted;
+                if (audio.muted) {
+                    muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark text-red-500"></i>';
+                } else {
+                    updateVolumeIcon(audio.volume);
+                }
+            };
+
+            // التحكم بالصوت وتحديث التلوين الديناميكي المخصص لشريط الصوت
+            volumeBar.addEventListener('input', () => {
+                const vol = volumeBar.value / 100;
+                audio.volume = vol;
+                audio.muted = false;
+                updateVolumeIcon(vol);
+                
+                // تحديث القيمة الملونة للامتلاء
+                volumeBar.style.setProperty('--volume-percent', volumeBar.value + '%');
+            });
+
+            playerHeart.onclick = () => {
+                if (!currentTrack) return;
+                if (currentTrack.type === 'surah') {
+                    toggleFavSurah(currentTrack.reciter.id, currentTrack.moshaf.id, currentTrack.id);
+                } else if (currentTrack.type === 'radio') {
+                    toggleFavRadio(currentTrack.id);
+                }
+                updatePlayerUI();
+            };
+            
+            
+            
+            
+           // تعريف عناصر أزرار الإخفاء والإظهار
+const minimizeBtn = document.getElementById('minimize-btn');
+const restorePlayerBtn = document.getElementById('restore-player-btn');
+const playerBar = document.getElementById('player-bar');
+
+// عند الضغط على زر إنزال المشغل
+minimizeBtn.onclick = () => {
+    playerBar.classList.add('player-hidden');
+    restorePlayerBtn.classList.add('restore-visible');
+    showToast(" تصغير مشغل الصوت");
+};
+
+// عند الضغط على الزر العائم لاستعادة المشغل
+restorePlayerBtn.onclick = () => {
+    playerBar.classList.remove('player-hidden');
+    restorePlayerBtn.classList.remove('restore-visible');
+    showToast(" تكبير مشغل الصوت");
+};
+            
+        }
+
+        function updateVolumeIcon(vol) {
+            if (vol === 0) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+            } else if (vol < 0.4) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-low"></i>';
+            } else {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+            }
+        }
+
+        function handleTrackEnded() {
+            if (isRepeat) {
+                audio.currentTime = 0;
+                audio.play();
+            } else {
+                nextTrack();
+            }
+        }
+
+        function nextTrack() {
+            if (playbackQueue.length === 0) return;
+
+            if (isShuffle) {
+                currentQueueIndex = Math.floor(Math.random() * playbackQueue.length);
+            } else {
+                currentQueueIndex = (currentQueueIndex + 1) % playbackQueue.length;
+            }
+
+            playTrack(playbackQueue[currentQueueIndex]);
+        }
+
+        function prevTrack() {
+            if (playbackQueue.length === 0) return;
+
+            if (isShuffle) {
+                currentQueueIndex = Math.floor(Math.random() * playbackQueue.length);
+            } else {
+                currentQueueIndex = (currentQueueIndex - 1 + playbackQueue.length) % playbackQueue.length;
+            }
+
+            playTrack(playbackQueue[currentQueueIndex]);
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+
+
+        function showToast(message, type = 'success') {
+            // إزالة كلاسات الألوان السابقة لتجنب تداخلها
+            toast.classList.remove('bg-spotifyGreen', 'text-black', 'bg-red-600', 'text-white');
+            
+            if (type === 'error') {
+                // كلاسات تنبيه الخطأ (خلفية حمراء ونص أبيض)
+                toast.classList.add('bg-red-600', 'text-white');
+            } else {
+                // كلاسات تنبيه النجاح الافتراضي (خلفية خضراء ونص أسود)
+                toast.classList.add('bg-spotifyGreen', 'text-black');
+            }
+            
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        /* =========================================
+           إدارة المفضلة وقراءتها وحفظها
+           ========================================= */
+
+        function loadFavoritesFromStorage() {
+            const data = localStorage.getItem('rt_favorites');
+            if (data) {
+                try {
+                    favorites = JSON.parse(data);
+                } catch (e) {
+                    favorites = { reciters: [], surahs: [], radios: [] };
+                }
+            }
+        }
+
+        function saveFavoritesToStorage() {
+            localStorage.setItem('rt_favorites', JSON.stringify(favorites));
+            updateSidebarFavorites();
+        }
+
+        function isReciterFav(reciterId) {
+            return favorites.reciters.includes(reciterId);
+        }
+
+        function toggleFavReciter(reciterId) {
+            const index = favorites.reciters.indexOf(reciterId);
+            if (index === -1) {
+                favorites.reciters.push(reciterId);
+                showToast("تمت إضافة القارئ للمفضلة");
+            } else {
+                favorites.reciters.splice(index, 1);
+                showToast("تم حذف القارئ من المفضلة");
+            }
+            saveFavoritesToStorage();
+            updateFavReciterButton();
+        }
+
+        function updateFavReciterButton() {
+            const btn = document.getElementById('fav-reciter-toggle');
+            if (!btn || !activeReciter) return;
+            if (isReciterFav(activeReciter.id)) {
+                btn.innerHTML = '<i class="fa-solid fa-heart text-spotifyGreen"></i>';
+            } else {
+                btn.innerHTML = '<i class="fa-regular fa-heart"></i>';
+            }
+        }
+
+        function isSurahFav(reciterId, moshafId, surahId) {
+            return favorites.surahs.some(s => s.reciterId === reciterId && s.moshafId === moshafId && s.surahId === surahId);
+        }
+
+        function toggleFavSurah(reciterId, moshafId, surahId) {
+            const idx = favorites.surahs.findIndex(s => s.reciterId === reciterId && s.moshafId === moshafId && s.surahId === surahId);
+            if (idx === -1) {
+                favorites.surahs.push({ reciterId, moshafId, surahId });
+                showToast("تمت إضافة السورة للمفضلة");
+            } else {
+                favorites.surahs.splice(idx, 1);
+                showToast("تم حذف السورة من المفضلة");
+            }
+            saveFavoritesToStorage();
+            
+            if (activeTab === 'reciter-detail' && activeReciter) {
+                renderSurahList(activeMoshaf, document.getElementById('search-surah-list').value);
+            }
+            if (activeTab === 'favorites') {
+                renderFavorites();
+            }
+        }
+
+        function isRadioFav(radioId) {
+            return favorites.radios.includes(radioId);
+        }
+
+        function toggleFavRadio(radioId) {
+            const index = favorites.radios.indexOf(radioId);
+            if (index === -1) {
+                favorites.radios.push(radioId);
+                showToast("تمت إضافة الإذاعة للمفضلة");
+            } else {
+                favorites.radios.splice(index, 1);
+                showToast("تم حذف الإذاعة من المفضلة");
+            }
+            saveFavoritesToStorage();
+            if (activeTab === 'favorites') renderFavorites();
+        }
+
+        function updateSidebarFavorites() {
+            const listContainer = document.getElementById('sidebar-fav-list');
+            if (!listContainer) return;
+
+            listContainer.innerHTML = '';
+            const favRecitersList = allReciters.filter(r => favorites.reciters.includes(r.id));
+            
+            if (favRecitersList.length === 0) {
+                listContainer.innerHTML = `<p class="text-xs text-spotifyTextMuted text-center py-4">مكتبتك فارغة حالياً</p>`;
+                return;
+            }
+
+            favRecitersList.forEach(reciter => {
+                listContainer.innerHTML += `
+                    <div onclick="openReciter(${reciter.id})" class="flex items-center gap-3 p-2 hover:bg-[#181818] rounded-md cursor-pointer group">
+                        <div class="w-8 h-8 rounded-full bg-spotifyGreen/20 text-spotifyGreen flex items-center justify-center font-bold text-xs">
+                            ${reciter.name.trim().charAt(0)}
+                        </div>
+                        <div class="truncate flex-1 font-semibold group-hover:text-white transition">${reciter.name}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // بناء صفحة المفضلة
+        function renderFavorites() {
+            // أ. القراء المفضلون
+            const favRecGrid = document.getElementById('fav-reciters-grid');
+            favRecGrid.innerHTML = '';
+            const favRecitersList = allReciters.filter(r => favorites.reciters.includes(r.id));
+            
+            if (favRecitersList.length === 0) {
+                favRecGrid.innerHTML = `<p class="col-span-full text-xs text-spotifyTextMuted py-4">لم تقم بإضافة أي قارئ للمفضلة بعد.</p>`;
+            } else {
+                favRecitersList.forEach(reciter => {
+                    const grad = getGradientByName(reciter.name);
+                    favRecGrid.innerHTML += `
+                        <div onclick="openReciter(${reciter.id})" class="bg-spotifyLightDark p-4 rounded-md hover:bg-spotifyBorder transition duration-300 cursor-pointer group text-center">
+                            <div class="w-16 h-16 rounded-full bg-gradient-to-br ${grad} flex items-center justify-center text-xl font-bold shadow-lg mx-auto mb-3">
+                                ${reciter.name.trim().charAt(0)}
+                            </div>
+                            <h3 class="font-bold text-xs truncate text-white">${reciter.name}</h3>
+                        </div>
+                    `;
+                });
+            }
+
+            // ب. السور المفضلة
+            const favSurahsList = document.getElementById('fav-surahs-list');
+            favSurahsList.innerHTML = '';
+            
+            if (favorites.surahs.length === 0) {
+                favSurahsList.innerHTML = `<p class="text-xs text-spotifyTextMuted py-4 text-center">لم تقم بإضافة أي سورة للمفضلة بعد.</p>`;
+            } else {
+                favorites.surahs.forEach((favItem, idx) => {
+                    const reciter = allReciters.find(r => r.id === favItem.reciterId);
+                    if (!reciter) return;
+                    
+                    const moshaf = reciter.moshaf.find(m => m.id === favItem.moshafId);
+                    if (!moshaf) return;
+
+                    const isPlayingNow = currentTrack && currentTrack.type === 'surah' && 
+                                         currentTrack.id === favItem.surahId && 
+                                         currentTrack.reciter.id === favItem.reciterId && 
+                                         currentTrack.moshaf.id === favItem.moshafId;
+
+                    const rowClass = isPlayingNow ? 'text-spotifyGreen' : 'hover:bg-spotifyBorder';
+                    const sName = getSurahName(favItem.surahId);
+
+                    favSurahsList.innerHTML += `
+                        <div class="flex items-center justify-between p-3 rounded-md transition duration-200 ${rowClass}">
+                            <div class="flex items-center gap-3 cursor-pointer overflow-hidden flex-grow" onclick="playFavSurah(${idx})">
+                                <span class="text-xs text-spotifyTextMuted font-bold">${idx + 1}</span>
+                                <div class="overflow-hidden">
+                                    <h4 class="font-bold text-xs sm:text-sm text-white truncate">${sName}</h4>
+                                    <p class="text-[10px] sm:text-xs text-spotifyTextMuted truncate">${reciter.name} - ${moshaf.name}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button onclick="toggleFavSurah(${favItem.reciterId}, ${favItem.moshafId}, ${favItem.surahId})" class="text-spotifyGreen hover:text-red-500 transition focus:outline-none">
+                                    <i class="fa-solid fa-heart text-sm"></i>
+                                </button>
+                                <button onclick="playFavSurah(${idx})" class="w-8 h-8 rounded-full bg-spotifyGreen text-black flex items-center justify-center focus:outline-none">
+                                    <i class="fa-solid ${isPlayingNow && !audio.paused ? 'fa-pause' : 'fa-play'} text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // ج. الإذاعات المفضلة
+            const favRadGrid = document.getElementById('fav-radios-grid');
+            favRadGrid.innerHTML = '';
+            const favRadiosList = allRadios.filter(r => favorites.radios.includes(r.id));
+
+            if (favRadiosList.length === 0) {
+                favRadGrid.innerHTML = `<p class="col-span-full text-xs text-spotifyTextMuted py-4">لم تقم بإضافة أي إذاعة للمفضلة بعد.</p>`;
+            } else {
+                favRadiosList.forEach(radio => {
+                    favRadGrid.innerHTML += `
+                        <div onclick="playRadio(${radio.id})" class="bg-spotifyLightDark p-4 rounded-md hover:bg-spotifyBorder transition duration-300 cursor-pointer group">
+                            <div class="w-full aspect-square bg-[#282828]/60 rounded-md flex items-center justify-center text-3xl text-spotifyGreen mb-4 relative shadow-md">
+                                <i class="fa-solid fa-radio"></i>
+                                <button class="absolute bottom-2 left-2 w-8 h-8 rounded-full bg-spotifyGreen text-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 shadow-xl focus:outline-none">
+                                    <i class="fa-solid fa-play text-xs"></i>
+                                </button>
+                            </div>
+                            <h3 class="font-bold text-xs truncate text-white mb-1">${radio.name}</h3>
+                            <p class="text-[10px] text-spotifyTextMuted">بث مباشر</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // تشغيل سورة مفضلة
+        function playFavSurah(favIndex) {
+            const favItem = favorites.surahs[favIndex];
+            const reciter = allReciters.find(r => r.id === favItem.reciterId);
+            const moshaf = reciter.moshaf.find(m => m.id === favItem.moshafId);
+            
+            playbackQueue = favorites.surahs.map(item => {
+                const r = allReciters.find(r => r.id === item.reciterId);
+                const m = r.moshaf.find(m => m.id === item.moshafId);
+                return {
+                    type: 'surah',
+                    id: item.surahId,
+                    title: getSurahName(item.surahId),
+                    subtitle: r.name,
+                    url: `${m.server}${String(item.surahId).padStart(3, '0')}.mp3`,
+                    reciter: r,
+                    moshaf: m
+                };
+            });
+
+            currentQueueIndex = favIndex;
+            playTrack(playbackQueue[currentQueueIndex]);
+        }
+
+        document.getElementById('fav-reciter-toggle').onclick = () => {
+            if (activeReciter) {
+                toggleFavReciter(activeReciter.id);
             }
         };
+        
+        
+        
+        
+        
+        
+        
+        // تحميل الملف الشخصي من التخزين المحلي للمتصفح
+function loadProfile() {
+    const stored = localStorage.getItem('rt_user_profile');
+    if (stored) {
+        try {
+            userProfile = JSON.parse(stored);
+        } catch (e) {
+            console.error("خطأ في قراءة ملف المستخدم", e);
+        }
+    }
+    updateProfileUI();
+}
 
-        // ضبط العرض الافتراضي للموبايل عند إعادة التعيين
-        window.addEventListener('resize', () => {
-            if(window.innerWidth > 900) {
-                document.getElementById('left-pane').style.display = 'flex';
-                document.getElementById('right-pane').style.display = 'flex';
-            }
-        });
+// تحديث واجهة المستخدم بالبيانات الجديدة
+function updateProfileUI() {
+    const nameEl = document.getElementById('user-display-name');
+    const containerEl = document.getElementById('user-avatar-container');
+    
+    if (nameEl) nameEl.textContent = userProfile.name;
+    
+    if (userProfile.avatar && containerEl) {
+        containerEl.innerHTML = `<img src="${userProfile.avatar}" class="w-full h-full object-cover">`;
+    } else if (containerEl) {
+        const firstChar = userProfile.name ? userProfile.name.trim().charAt(0) : 'م';
+        containerEl.innerHTML = `<span id="user-avatar-letter">${firstChar}</span>`;
+    }
+}
+
+// فتح نافذة تعديل البروفايل
+function openProfileModal() {
+    document.getElementById('profile-name-input').value = userProfile.name;
+    const preview = document.getElementById('modal-avatar-preview');
+    
+    if (userProfile.avatar) {
+        preview.innerHTML = `<img src="${userProfile.avatar}" class="w-full h-full object-cover">`;
+    } else {
+        const firstChar = userProfile.name ? userProfile.name.trim().charAt(0) : 'م';
+        preview.innerHTML = `<span id="modal-avatar-letter">${firstChar}</span>`;
+    }
+    
+    tempAvatarBase64 = userProfile.avatar; // تصفير أو استبقاء القيمة الحالية
+    document.getElementById('profile-modal').classList.remove('hidden');
+}
+
+// إغلاق النافذة
+function closeProfileModal() {
+    document.getElementById('profile-modal').classList.add('hidden');
+    tempAvatarBase64 = null;
+}
+
+// الاستماع لتغيير الصورة وتحويلها لـ Base64 لحفظها في المتصفح
+document.getElementById('avatar-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // التأكد من أن الحجم أقل من 1 ميجابايت لتجنب امتلاء ذاكرة المتصفح
+        if (file.size > 1024 * 1024) {
+            showToast("يرجى اختيار صورة بحجم أقل من 1 ميجابايت", 'error');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            tempAvatarBase64 = evt.target.result;
+            document.getElementById('modal-avatar-preview').innerHTML = `<img src="${tempAvatarBase64}" class="w-full h-full object-cover">`;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// حفظ التعديلات نهائياً
+function saveUserProfile() {
+    const newName = document.getElementById('profile-name-input').value.trim() || "مستمع كريم";
+    userProfile.name = newName;
+    
+    if (tempAvatarBase64) {
+        userProfile.avatar = tempAvatarBase64;
+    }
+    
+    localStorage.setItem('rt_user_profile', JSON.stringify(userProfile));
+    updateProfileUI();
+    closeProfileModal();
+    showToast("تم تحديث حسابك بنجاح");
+}
+
+
+
+
+
+
+// الرجوع للتبويب السابق
+function goBack() {
+    if (tabHistory.length === 0) return;
+    const prevTab = tabHistory.pop();
+    tabForwardHistory.push(activeTab);
+    switchTab(prevTab, false); // نمرر false لمنع حفظ التبويب في تاريخ جديد
+}
+
+// التقدم للتبويب التالي
+function goForward() {
+    if (tabForwardHistory.length === 0) return;
+    const nextTab = tabForwardHistory.pop();
+    tabHistory.push(activeTab);
+    switchTab(nextTab, false); // نمرر false لمنع حفظ التبويب في تاريخ جديد
+}
+
+// تحديث حالة أزرار الأسهم وتغيير شفافيتها بناءً على توفر تاريخ للتنقل
+function updateHistoryButtons() {
+    const backBtn = document.getElementById('back-btn');
+    const forwardBtn = document.getElementById('forward-btn');
+    
+    if (backBtn) {
+        if (tabHistory.length > 0) {
+            backBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            backBtn.classList.add('opacity-100', 'cursor-pointer');
+        } else {
+            backBtn.classList.remove('opacity-100', 'cursor-pointer');
+            backBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        }
+    }
+    
+    if (forwardBtn) {
+        if (tabForwardHistory.length > 0) {
+            forwardBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            forwardBtn.classList.add('opacity-100', 'cursor-pointer');
+        } else {
+            forwardBtn.classList.remove('opacity-100', 'cursor-pointer');
+            forwardBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        }
+    }
+}
     </script>
 </body>
 </html>
