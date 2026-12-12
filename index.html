@@ -1020,9 +1020,21 @@
     </section>
 
     <footer>
-        <div class="container">«فَاذْكُرُونِي أَذْكُرْكُمْ» • تطبيق رفيق المؤمن 2026</div>
+     
+<div class="container">
+  «فَاذْكُرُونِي أَذْكُرْكُمْ» • تطبيق رفيق المؤمن 
+  <span id="currentYear"></span>
+</div>
+        
     </footer>
+<script>
+  document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
+</script>
 
+
+
+    
     <!-- عارض الصور الكامل بحركة FLIP وأزرار احترافية -->
     <div class="lb-overlay" id="lbOverlay" onclick="onLightboxBgClick(event)">
         <div class="lb-topbar">
