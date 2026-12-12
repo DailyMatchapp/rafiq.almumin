@@ -3,25 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>رفيق المؤمن — تحميل التطبيق</title>
-<link rel="icon" type="image/png" href="https://i.ibb.co/HpYwfkyy/file-000000009bf881f481e0265eb46fb290.png">
+    <title>رفيق المؤمن — عرض وتجربة وتحميل التطبيق</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/HpYwfkyy/file-000000009bf881f481e0265eb46fb290.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <style>
         :root {
-            --bg: #071311;
-            --surface: rgba(13, 33, 29, 0.78);
-            --surface-solid: #0c211d;
-            --card: rgba(255, 255, 255, 0.05);
-            --border: rgba(255, 255, 255, 0.11);
+            --bg: #071114;
+            --surface: rgba(13, 25, 32, 0.78);
+            --surface-solid: #0d1a22;
+            --card: rgba(255, 255, 255, 0.055);
+            --border: rgba(255, 255, 255, 0.12);
             --text: #f8fafc;
-            --sub: #9cb3ad;
+            --sub: #9cb2bd;
+            --cyan: #06b6d4;
+            --cyan-rgb: 6, 182, 212;
             --emerald: #10b981;
             --gold: #f59e0b;
-            --gold-light: #fbbf24;
         }
 
         * {
@@ -35,45 +37,48 @@
             font-family: 'Cairo', sans-serif;
             background: var(--bg);
             color: var(--text);
-            line-height: 1.6;
+            line-height: 1.65;
             overflow-x: hidden;
         }
 
-        /* خلفية زمرّدية هادئة بأشكال ناعمة */
         .bg-glow {
             position: fixed;
             inset: 0;
             z-index: -1;
             pointer-events: none;
             background:
-                radial-gradient(circle at 80% 15%, rgba(16, 185, 129, 0.18) 0%, transparent 42%),
-                radial-gradient(circle at 15% 65%, rgba(245, 158, 11, 0.12) 0%, transparent 40%),
-                linear-gradient(180deg, #06110f 0%, #0a1b17 55%, #06100e 100%);
+                radial-gradient(circle at 82% 12%, rgba(var(--cyan-rgb), 0.18) 0%, transparent 44%),
+                radial-gradient(circle at 14% 58%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #061014 0%, #091820 55%, #060e13 100%);
         }
 
         .container {
             width: 100%;
-            max-width: 1040px;
+            max-width: 1080px;
             margin: 0 auto;
             padding: 0 18px;
         }
 
-        /* شريط علوي مختصر */
+        /* ==========================================
+           1. الشريط العلوي
+           ========================================== */
         .navbar {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(7, 19, 17, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            background: rgba(7, 17, 20, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
         }
 
         .nav-inner {
-            height: 62px;
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
 
         .brand {
@@ -84,21 +89,28 @@
             color: var(--text);
         }
 
-        .app-icon-box {
+        .brand-img {
             width: 40px;
             height: 40px;
-            border-radius: 13px;
-            background: linear-gradient(135deg, #059669, #064e3b);
-            border: 1px solid rgba(251, 191, 36, 0.45);
-            color: var(--gold-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 17px;
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid rgba(var(--cyan-rgb), 0.45);
+            box-shadow: 0 4px 14px rgba(var(--cyan-rgb), 0.25);
         }
 
-        .brand strong { font-size: 17px; font-weight: 900; }
+        .brand strong { font-size: 16.5px; font-weight: 900; display: block; line-height: 1.15; }
+        .brand span { font-size: 11px; color: var(--cyan); font-weight: 700; }
+
+        .nav-links {
+            display: none;
+            align-items: center;
+            gap: 20px;
+        }
+        @media (min-width: 820px) { .nav-links { display: flex; } }
+        .nav-links a {
+            color: var(--sub); text-decoration: none; font-size: 13.5px; font-weight: 700; transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--text); }
 
         .btn {
             border: none;
@@ -113,35 +125,30 @@
             text-decoration: none;
             transition: transform 0.15s, box-shadow 0.2s;
         }
-
         .btn:active { transform: scale(0.96); }
 
-        .btn-download {
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), #0284c7);
+            color: #fff;
+            padding: 13px 26px;
+            font-size: 15.5px;
+            box-shadow: 0 10px 26px rgba(var(--cyan-rgb), 0.32);
+        }
+
+        .btn-emerald {
             background: linear-gradient(135deg, var(--emerald), #059669);
             color: #fff;
-            padding: 13px 26px;
-            font-size: 15.5px;
-            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.35);
+            padding: 13px 24px;
+            font-size: 15px;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
         }
 
-        .btn-gold {
-            background: linear-gradient(135deg, var(--gold), #d97706);
-            color: #fff;
-            padding: 13px 26px;
-            font-size: 15.5px;
-            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.3);
-        }
+        .btn-sm { padding: 8px 15px; font-size: 13px; border-radius: 11px; }
 
-        .btn-sm {
-            padding: 8px 16px;
-            font-size: 13px;
-            border-radius: 11px;
-        }
-
-        /* القسم الرئيسي */
-        .hero {
-            padding: 36px 0 42px;
-        }
+        /* ==========================================
+           2. القسم الرئيسي + محاكي الهاتف التجريبي
+           ========================================== */
+        .hero { padding: 36px 0 42px; }
 
         .hero-grid {
             display: grid;
@@ -150,9 +157,9 @@
             align-items: center;
         }
 
-        @media (min-width: 880px) {
+        @media (min-width: 900px) {
             .hero-grid {
-                grid-template-columns: 1fr 340px;
+                grid-template-columns: 1fr 346px;
                 gap: 44px;
             }
         }
@@ -160,47 +167,52 @@
         .version-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 4px 12px;
+            gap: 7px;
+            padding: 5px 13px;
             border-radius: 20px;
-            background: rgba(245, 158, 11, 0.13);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            color: var(--gold-light);
+            background: rgba(var(--cyan-rgb), 0.14);
+            border: 1px solid rgba(var(--cyan-rgb), 0.35);
+            color: #67e8f9;
             font-size: 12px;
             font-weight: 800;
             margin-bottom: 14px;
         }
 
         .hero h1 {
-            font-size: clamp(29px, 4.5vw, 44px);
+            font-size: clamp(28px, 4.4vw, 43px);
             font-weight: 900;
             line-height: 1.25;
             margin-bottom: 12px;
         }
 
-        .hero h1 span { color: var(--gold-light); }
+        .hero h1 span { color: var(--cyan); }
 
         .hero-sub {
-            font-size: 16px;
+            font-size: 15.5px;
             color: var(--sub);
-            margin-bottom: 24px;
-            max-width: 470px;
+            margin-bottom: 22px;
+            max-width: 500px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
         }
 
         .dl-meta {
             display: flex;
             flex-wrap: wrap;
             gap: 14px;
-            margin-top: 14px;
             font-size: 12.5px;
             color: var(--sub);
             font-weight: 700;
         }
-
         .dl-meta span { display: inline-flex; align-items: center; gap: 5px; }
         .dl-meta i { color: var(--emerald); }
 
-        /* محاكي الهاتف للتجربة الحية */
+        /* إطار الهاتف التفاعلي المطابق للتطبيق */
         .phone-wrap {
             display: flex;
             flex-direction: column;
@@ -211,21 +223,25 @@
         .try-badge {
             font-size: 12px;
             font-weight: 800;
-            color: var(--emerald);
-            display: flex;
+            color: #67e8f9;
+            background: rgba(var(--cyan-rgb), 0.12);
+            border: 1px solid rgba(var(--cyan-rgb), 0.3);
+            padding: 4px 13px;
+            border-radius: 20px;
+            display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
         .phone-frame {
             width: 100%;
-            max-width: 330px;
-            height: 600px;
+            max-width: 336px;
+            height: 618px;
             border-radius: 38px;
             padding: 9px;
-            background: linear-gradient(145deg, #1b3b34, #081512);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
+            background: linear-gradient(145deg, #1b313e, #091319);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
         }
 
         .phone-screen {
@@ -235,7 +251,8 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            background: linear-gradient(180deg, #071e1a 0%, #0d3b32 52%, #071714 100%);
+            position: relative;
+            background: linear-gradient(180deg, #060c1d 0%, #0d1f40 52%, #1a3360 85%, #071022 100%);
             color: #fff;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
@@ -243,19 +260,20 @@
         }
 
         .phone-screen.mode-light {
-            background: linear-gradient(180deg, #dff5ee 0%, #f4fbf8 60%, #e1f2ec 100%);
-            color: #0e241f;
+            background: linear-gradient(180deg, #dff5ff 0%, #f4fbff 60%, #dff0fa 100%);
+            color: #102430;
         }
 
         .p-head {
-            padding: 12px 12px 9px;
-            background: rgba(6, 20, 17, 0.72);
+            padding: 11px 12px 9px;
+            background: rgba(12, 20, 34, 0.76);
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(255,255,255,0.1);
             display: flex;
             align-items: center;
             justify-content: space-between;
+            z-index: 5;
         }
-
         .phone-screen.mode-light .p-head {
             background: rgba(255,255,255,0.85);
             border-color: rgba(0,0,0,0.08);
@@ -265,7 +283,6 @@
             width: 29px; height: 29px; border-radius: 50%; border: none;
             background: rgba(255,255,255,0.1); color: inherit; cursor: pointer; font-size: 12px;
         }
-
         .phone-screen.mode-light .p-mini-btn { background: rgba(0,0,0,0.06); }
 
         .p-view {
@@ -273,202 +290,443 @@
         }
         .p-view.active { display: flex; }
 
-        /* واجهة السبحة */
+        /* 1. واجهة السبحة */
         .p-tasbih {
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 0 8px;
-            cursor: pointer;
-            overflow: hidden;
+            align-items: center; justify-content: space-between; padding: 12px 0 8px; cursor: pointer; overflow: hidden;
         }
-
         .p-pill {
             padding: 4px 12px; border-radius: 16px;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
-            color: inherit; font-family: 'Cairo', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer;
+            background: rgba(15,24,40,0.65); border: 1px solid rgba(255,255,255,0.16);
+            color: #fff; font-family: 'Cairo', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer;
         }
-
         .p-dhikr {
-            font-family: 'Amiri', serif; font-size: 27px; font-weight: 700;
-            text-align: center; padding: 0 14px; transition: transform 0.12s;
+            font-family: 'Amiri', serif; font-size: 27px; font-weight: 700; text-align: center; padding: 0 12px; transition: transform 0.12s;
         }
         .p-dhikr.pop { transform: scale(1.06); }
-
         .p-beads {
             width: 100%; height: 124px;
             -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
             mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
         }
-
         #demoCanvas { width: 100%; height: 100%; display: block; }
 
-        .p-counter-row {
-            width: 100%; display: flex; align-items: center; justify-content: center; position: relative;
-        }
-
+        .p-counter-row { width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
         .p-ring {
             width: 90px; height: 90px; border-radius: 50%;
-            background: rgba(6, 20, 17, 0.55);
+            background: rgba(12, 20, 34, 0.58);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             position: relative; transition: transform 0.1s;
         }
         .phone-screen.mode-light .p-ring { background: rgba(255,255,255,0.85); }
         .p-ring.pop { transform: scale(0.92); }
         .p-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-
         .p-reset {
             position: absolute; left: 24px; width: 36px; height: 36px; border-radius: 50%;
-            border: 1px solid rgba(255,255,255,0.16); background: rgba(6,20,17,0.65); color: #f87171; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.16); background: rgba(12,20,34,0.7); color: #f87171; cursor: pointer;
         }
 
-        /* بقية الأقسام داخل الهاتف */
+        /* 2-5. بقية الأقسام داخل الهاتف */
         .p-list {
-            padding: 12px; gap: 7px; background: rgba(6, 17, 15, 0.92); color: #fff;
+            padding: 11px; gap: 8px; background: rgba(12, 18, 28, 0.94); color: #fff;
         }
 
         .p-card {
-            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11);
             border-radius: 13px; padding: 10px 12px; font-size: 12.5px;
         }
-        .p-card.active { border-color: var(--gold); background: rgba(245, 158, 11, 0.15); }
+        .p-card.active { border-color: var(--cyan); background: rgba(var(--cyan-rgb), 0.15); }
 
-        .p-mushaf {
-            background: #fdf8ee; color: #1f1b14; border-radius: 14px;
-            padding: 14px 12px; text-align: center; font-family: 'Amiri', serif; font-size: 17.5px; line-height: 2;
+        /* المصحف التفاعلي الحقيقي لسورة الفاتحة */
+        .p-mushaf-bar {
+            display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 13px;
         }
+        .p-play-sm {
+            width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--cyan); color: #fff;
+            font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .p-mushaf-page {
+            background: #fdf8ee; color: #1f1b14; border-radius: 14px; padding: 14px 12px;
+            text-align: center; font-family: 'Amiri', serif; font-size: 19px; line-height: 2.15;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+        .m-ayah {
+            cursor: pointer; padding: 2px 4px; border-radius: 6px; transition: background 0.2s;
+        }
+        .m-ayah.playing {
+            background: rgba(var(--cyan-rgb), 0.28);
+            box-shadow: 0 0 0 1.5px rgba(var(--cyan-rgb), 0.5);
+        }
+        .m-ayah-num { color: #0284c7; font-size: 0.8em; font-weight: 700; }
+
+        /* المقرئ الحقيقي */
+        .p-select {
+            width: 100%; padding: 8px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.07); color: #fff; font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; outline: none;
+        }
+        .p-select option { background: #0d1a22; color: #fff; }
 
         .p-dock {
-            background: rgba(6, 20, 17, 0.92); border-top: 1px solid rgba(255,255,255,0.1);
+            background: rgba(12, 18, 28, 0.94); border-top: 1px solid rgba(255,255,255,0.1);
             padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
         }
-
         .p-tab {
             border: none; background: transparent; color: rgba(255,255,255,0.65);
             font-family: 'Cairo', sans-serif; font-size: 10px; font-weight: 700; padding: 5px 2px;
             border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
         }
-        .p-tab.active { color: var(--gold-light); background: rgba(245, 158, 11, 0.14); }
+        .p-tab.active { color: var(--cyan); background: rgba(var(--cyan-rgb), 0.14); }
 
-        /* زر يظهر بعد التجربة للتحويل إلى التحميل */
         .after-try {
-            display: none;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px;
-            border-radius: 16px;
-            background: rgba(16, 185, 129, 0.16);
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            font-size: 12.5px;
-            font-weight: 800;
-            animation: popUp 0.25s ease;
+            display: none; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px;
+            background: rgba(var(--cyan-rgb), 0.14); border: 1px solid rgba(var(--cyan-rgb), 0.45);
+            font-size: 12.5px; font-weight: 800; animation: popUp 0.25s ease;
         }
         .after-try.show { display: flex; }
+        @keyframes popUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes popUp {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        /* ==========================================
+           3. شريط صور التطبيق الأفقية (Lightbox FLIP)
+           ========================================== */
+        .shots-sec { padding: 34px 0 38px; }
 
-        /* محتويات التطبيق (مختصرة جداً) */
-        .contents-sec {
-            padding: 20px 0 42px;
-        }
-
-        .sec-title {
+        .sec-head {
             text-align: center;
-            font-size: 22px;
-            font-weight: 900;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
+        .sec-head h2 { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+        .sec-head p { font-size: 13.5px; color: var(--sub); }
+
+        .shots-track {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 10px 6px 18px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(var(--cyan-rgb), 0.4) transparent;
+        }
+        .shots-track::-webkit-scrollbar { height: 6px; }
+        .shots-track::-webkit-scrollbar-thumb { background: rgba(var(--cyan-rgb), 0.4); border-radius: 10px; }
+
+        .shot-card {
+            flex: 0 0 170px;
+            scroll-snap-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (min-width: 720px) { .shot-card { flex: 0 0 192px; } }
+        .shot-card:hover { transform: translateY(-5px); }
+
+        .shot-thumb-box {
+            width: 100%;
+            aspect-ratio: 9 / 19.5;
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            background: #0b161d;
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .shot-thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.15s;
+        }
+
+        .shot-zoom-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(7, 17, 20, 0.78);
+            border: 1px solid rgba(var(--cyan-rgb), 0.55);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            backdrop-filter: blur(6px);
+        }
+
+        .shot-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+            text-align: center;
+        }
+
+        /* العارض الكامل للشاشة بحركة FLIP وأزرار أنيقة */
+        .lb-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(4, 10, 14, 0);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            transition: background 0.36s ease, backdrop-filter 0.36s ease;
+            touch-action: pan-y;
+        }
+
+        .lb-overlay.open { display: flex; }
+
+        .lb-overlay.active {
+            background: rgba(4, 10, 14, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .lb-topbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-14px);
+            width: calc(100% - 32px);
+            max-width: 560px;
+            z-index: 920;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .lb-overlay.active .lb-topbar {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .lb-info-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: rgba(15, 28, 38, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .lb-counter {
+            color: var(--cyan);
+            font-size: 12px;
+            background: rgba(var(--cyan-rgb), 0.16);
+            padding: 2px 9px;
+            border-radius: 12px;
+            direction: ltr;
+        }
+
+        .lb-close-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 28, 38, 0.88);
+            color: #fff;
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .lb-close-btn:hover {
+            background: rgba(239, 68, 68, 0.88);
+            border-color: rgba(255, 255, 255, 0.45);
+            transform: rotate(90deg) scale(1.06);
+        }
+
+        .lb-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 74px 18px 74px;
+        }
+
+        .lb-img {
+            max-width: 90vw;
+            max-height: 78vh;
+            border-radius: 20px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16);
+            object-fit: contain;
+            will-change: transform, opacity;
+            transform-origin: center center;
+        }
+
+        /* أزرار التمرير الأنيقة (شريط سفلي عائم + جانبي للشاشات الكبيرة) */
+        .lb-nav-dock {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(14px);
+            z-index: 920;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 32px;
+            background: rgba(15, 28, 38, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .lb-overlay.active .lb-nav-dock {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .lb-arrow-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(var(--cyan-rgb), 0.35);
+            background: rgba(var(--cyan-rgb), 0.15);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .lb-arrow-btn:hover { background: var(--cyan); }
+        .lb-arrow-btn:active { transform: scale(0.9); }
+
+        .lb-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 6px;
+        }
+
+        .lb-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            transition: width 0.25s, background 0.25s;
+        }
+
+        .lb-dot.active {
+            width: 20px;
+            background: var(--cyan);
+        }
+
+        /* ==========================================
+           4. محتويات التطبيق + شرح التثبيت
+           ========================================== */
+        .contents-sec { padding: 20px 0 42px; }
 
         .contents-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
+            grid-template-columns: 1fr;
+            gap: 14px;
         }
-
-        @media (min-width: 780px) {
-            .contents-grid { grid-template-columns: repeat(4, 1fr); }
-        }
+        @media (min-width: 680px) { .contents-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 960px) { .contents-grid { grid-template-columns: repeat(4, 1fr); } }
 
         .c-tile {
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 20px 14px;
+            padding: 20px 16px;
             text-align: center;
         }
 
         .c-ico {
             width: 46px; height: 46px; border-radius: 14px; margin: 0 auto 10px;
-            background: rgba(16, 185, 129, 0.14); color: var(--emerald);
+            background: rgba(var(--cyan-rgb), 0.15); color: var(--cyan);
             display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
 
-        .c-tile h3 { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
-        .c-tile span { font-size: 12px; color: var(--sub); font-weight: 600; }
+        .c-tile h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; }
+        .c-tile p { font-size: 12.5px; color: var(--sub); }
 
-        /* قسم التحميل وكيفية التثبيت */
-        .install-sec {
-            padding: 10px 0 54px;
-        }
+        .install-sec { padding: 10px 0 56px; }
 
         .install-box {
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 1px solid rgba(var(--cyan-rgb), 0.32);
             border-radius: 24px;
-            padding: 26px 20px;
+            padding: 28px 22px;
             display: grid;
             grid-template-columns: 1fr;
-            gap: 22px;
+            gap: 24px;
             align-items: center;
         }
 
-        @media (min-width: 780px) {
+        @media (min-width: 820px) {
             .install-box {
-                grid-template-columns: 1fr 1.2fr;
-                padding: 32px;
+                grid-template-columns: 1fr 1.25fr;
+                padding: 34px;
             }
         }
 
-        .steps-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+        .steps-list {
+            display: flex;
+            flex-direction: column;
             gap: 10px;
         }
 
-        .step-chip {
+        .step-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 14px 10px;
-            text-align: center;
+            padding: 12px 14px;
         }
 
         .step-num {
-            width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 6px;
-            background: var(--gold); color: #fff; font-size: 13px; font-weight: 900;
-            display: flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 50%; background: var(--cyan); color: #fff;
+            font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
         }
 
-        .step-chip strong { display: block; font-size: 13px; }
-        .step-chip span { font-size: 11px; color: var(--sub); }
+        .step-row strong { display: block; font-size: 13.5px; }
+        .step-row span { font-size: 12px; color: var(--sub); }
 
-        /* نافذة بدء التنزيل */
         .dl-modal-bg {
             position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
-            z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px;
+            z-index: 950; display: none; align-items: center; justify-content: center; padding: 16px;
         }
         .dl-modal-bg.open { display: flex; }
-
         .dl-modal {
-            width: 100%; max-width: 350px; background: var(--surface-solid);
-            border: 1px solid var(--emerald); border-radius: 22px; padding: 24px 18px; text-align: center;
+            width: 100%; max-width: 390px; background: var(--surface-solid);
+            border: 1px solid var(--cyan); border-radius: 22px; padding: 24px 20px; text-align: center;
         }
 
         footer {
             border-top: 1px solid var(--border);
-            padding: 18px 0;
+            padding: 22px 0;
             text-align: center;
             font-size: 12.5px;
             color: var(--sub);
@@ -482,68 +740,87 @@
     <nav class="navbar">
         <div class="container nav-inner">
             <a href="#" class="brand">
-                <div class="app-icon-box"><i class="fas fa-mosque"></i></div>
-                <strong>رَفِيقُ الْمُؤْمِن</strong>
+                <img class="brand-img" src="https://i.ibb.co/HpYwfkyy/file-000000009bf881f481e0265eb46fb290.png" alt="أيقونة رفيق المؤمن">
+                <div>
+                    <strong>رَفِيقُ الْمُؤْمِن</strong>
+                    <span>تطبيق أندرويد مجاني</span>
+                </div>
             </a>
 
-            <button class="btn btn-download btn-sm" onclick="startDirectDownload()">
+            <div class="nav-links">
+                <a href="#demo">جرّب التطبيق</a>
+                <a href="#screenshots">صور من التطبيق</a>
+                <a href="#features">المحتويات</a>
+                <a href="#install">طريقة التثبيت</a>
+            </div>
+
+            <button class="btn btn-primary btn-sm" onclick="startDirectDownload()">
                 <i class="fas fa-download"></i>
                 <span>تحميل APK</span>
             </button>
         </div>
     </nav>
 
-    <!-- القسم الرئيسي + التجربة -->
-    <section class="hero">
+    <!-- القسم الرئيسي + المحاكي التجريبي -->
+    <section class="hero" id="demo">
         <div class="container hero-grid">
             <div>
                 <div class="version-pill">
                     <i class="fab fa-android"></i>
-                    <span>الإصدار 7.1 • للأندرويد</span>
+                    <span>الإصدار 7.1 • الحجم 39.4 MB</span>
                 </div>
 
-                <h1>تطبيق <span>رَفِيقُ الْمُؤْمِن</span></h1>
+                <h1>تطبيق <span>رَفِيقُ الْمُؤْمِن</span><br>رفيقك للذكر والقرآن والصلاة</h1>
 
                 <p class="hero-sub">
-                    سبحتك، أذكارك، مصحفك الشريف، المقرئ، ومواقيت صلاتك في تطبيق واحد بسيط ومجاني.
+                    سبحة إلكترونية بفيزياء وصوت واقعي، حصن أذكار متكامل، مصحف المدينة (مصوّر وتفاعلي بالأجزاء)، مقرئ شامل مع تحميل السور، ومواقيت الصلاة الدقيقة.
                 </p>
 
-                <button class="btn btn-download" onclick="startDirectDownload()">
-                    <i class="fas fa-cloud-arrow-down"></i>
-                    <span>تحميل التطبيق الآن (APK)</span>
-                </button>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="startDirectDownload()">
+                        <i class="fas fa-cloud-arrow-down"></i>
+                        <span>تحميل التطبيق الآن (APK)</span>
+                    </button>
+                    <a href="#install" class="btn btn-emerald" style="padding:13px 20px;">
+                        <i class="fas fa-circle-question"></i>
+                        <span>كيفية التثبيت</span>
+                    </a>
+                </div>
 
                 <div class="dl-meta">
-                    <span><i class="fas fa-check-circle"></i> تنزيل مباشر </span>
-                    <span><i class="fas fa-check-circle"></i> الحجم 39.4 MB</span>
-                    <span><i class="fas fa-check-circle"></i> Android 6.0+</span>
+                    <span><i class="fas fa-check-circle"></i> مجاني بالكامل</span>
+                    <span><i class="fas fa-check-circle"></i> يعمل بدون تسجيل دخول</span>
+                    <span><i class="fas fa-check-circle"></i> Android 6.0 فأحدث</span>
                 </div>
             </div>
 
-            <!-- محاكي الهاتف التفاعلي -->
+            <!-- محاكي الهاتف التجريبي (يشغل الفاتحة حقيقةً في المصحف والمقرئ) -->
             <div class="phone-wrap">
                 <div class="try-badge">
-                    <i class="fas fa-hand-point-down"></i>
-                    <span> هذا محتوى تجريبي للتطبيق  </span>
+                    <i class="fas fa-hand-pointer"></i>
+                    <span>جرّب السبحة وتلاوة الفاتحة داخل المحاكي</span>
                 </div>
 
                 <div class="phone-frame">
                     <div class="phone-screen" id="demoScreen">
                         <div class="p-head">
                             <div style="display:flex; align-items:center; gap:7px;">
-                                <span style="width:26px; height:26px; border-radius:8px; background:linear-gradient(135deg,#10b981,#065f46); color:#fbbf24; display:flex; align-items:center; justify-content:center; font-size:12px;"><i class="fas fa-mosque"></i></span>
-                                <span style="font-size:12.5px; font-weight:800;">رَفِيقُ الْمُؤْمِن</span>
+                                <img src="https://i.ibb.co/HpYwfkyy/file-000000009bf881f481e0265eb46fb290.png" style="width:26px; height:26px; border-radius:7px;" alt="">
+                                <div>
+                                    <div style="font-size:12px; font-weight:800; line-height:1.1;">رَفِيقُ الْمُؤْمِن</div>
+                                    <div style="font-size:9.5px; color:var(--cyan); font-weight:700;" id="dTopSub">تسابيح نبوية (0/33)</div>
+                                </div>
                             </div>
                             <div style="display:flex; gap:4px;">
-                                <button class="p-mini-btn" onclick="toggleDemoMode()"><i class="fas fa-moon" id="dModeIco"></i></button>
-                                <button class="p-mini-btn" onclick="toggleDemoSound()"><i class="fas fa-volume-high" id="dSoundIco"></i></button>
+                                <button class="p-mini-btn" onclick="toggleDemoMode()" title="المظهر"><i class="fas fa-moon" id="dModeIco"></i></button>
+                                <button class="p-mini-btn" onclick="toggleDemoSound()" title="الصوت"><i class="fas fa-volume-high" id="dSoundIco"></i></button>
                             </div>
                         </div>
 
                         <!-- 1. السبحة -->
                         <div class="p-view p-tasbih active" id="v-tasbih" onclick="onDemoTap()">
                             <button class="p-pill" onclick="event.stopPropagation(); goTab('dhikr')">
-                                <i class="fas fa-book-open" style="color:var(--gold-light);"></i>
+                                <i class="fas fa-book-open" style="color:var(--cyan);"></i>
                                 <span id="dCat">تسابيح نبوية</span>
                             </button>
 
@@ -557,7 +834,7 @@
                                 <div class="p-ring" id="dRing">
                                     <svg viewBox="0 0 90 90">
                                         <circle cx="45" cy="45" r="40" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4"></circle>
-                                        <circle id="dRingProg" cx="45" cy="45" r="40" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-dasharray="251.32" stroke-dashoffset="251.32" style="transition:stroke-dashoffset 0.22s;"></circle>
+                                        <circle id="dRingProg" cx="45" cy="45" r="40" fill="none" stroke="var(--cyan)" stroke-width="4" stroke-linecap="round" stroke-dasharray="251.32" stroke-dashoffset="251.32" style="transition:stroke-dashoffset 0.22s;"></circle>
                                     </svg>
                                     <strong id="dNum" style="font-size:24px; font-weight:900; line-height:1;">0</strong>
                                     <span style="font-size:10px; opacity:0.75;">/ 33</span>
@@ -570,39 +847,69 @@
 
                         <!-- 2. الأذكار -->
                         <div class="p-view p-list" id="v-dhikr">
-                            <div style="font-size:12px; font-weight:800; color:var(--gold-light);">قائمة الأذكار</div>
+                            <div style="font-size:12.5px; font-weight:800; color:var(--cyan);">قائمة الأذكار والتسبيح</div>
                             <div id="dDhikrList" style="display:flex; flex-direction:column; gap:7px;"></div>
                         </div>
 
-                        <!-- 3. المصحف -->
+                        <!-- 3. المصحف التفاعلي (تشغيل آيات الفاتحة آية بآية) -->
                         <div class="p-view p-list" id="v-mushaf">
-                            <div style="font-size:12px; font-weight:800; color:var(--gold-light);">المصحف الشريف (604 صفحة)</div>
-                            <div class="p-mushaf">
-                                <div style="font-family:Cairo; font-size:10px; font-weight:800; background:#0c211d; color:#fff; display:inline-block; padding:2px 9px; border-radius:10px; margin-bottom:4px;">الجزء 1 • ص 1</div>
-                                <div style="font-weight:700; color:#854d0e;">سُورَةُ الفَاتِحَةِ</div>
-                                <div>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾</div>
+                            <div class="p-mushaf-bar">
+                                <button class="p-play-sm" onclick="toggleFatihaMushaf()"><i class="fas fa-play" id="mushafPlayIco"></i></button>
+                                <div style="flex:1; min-width:0;">
+                                    <div style="font-size:11px; font-weight:800; color:var(--cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="mushafNowTitle">سورة الفاتحة • اضغط على أي آية</div>
+                                    <div style="font-size:10px; opacity:0.75;">بصوت مشاري العفاسي • الجزء 1</div>
+                                </div>
+                            </div>
+
+                            <div class="p-mushaf-page" id="mushafFatihaBox">
+                                <div style="font-family:Cairo; font-size:10px; font-weight:800; background:#161b26; color:#fff; display:inline-block; padding:2px 10px; border-radius:10px; margin-bottom:6px; border:1px solid var(--cyan);">الجزء الأول • ص 1</div>
+                                <div style="font-weight:700; color:#854d0e; font-size:17px; margin-bottom:4px;">سُورَةُ الفَاتِحَةِ</div>
+                                <div id="fatihaVersesContainer"></div>
+                            </div>
+                            <div style="font-size:10.5px; color:var(--sub); text-align:center;">
+                                اضغط على أي آية لسماعها وتتبع التلاوة، وفي التطبيق الكامل 604 صفحة مصورة وتفاعلية.
                             </div>
                         </div>
 
-                        <!-- 4. المقرئ -->
+                        <!-- 4. المقرئ الحقيقي (تشغيل سورة الفاتحة كاملة) -->
                         <div class="p-view p-list" id="v-reciter">
-                            <div style="font-size:12px; font-weight:800; color:var(--gold-light);">المقرئ الشامل</div>
-                            <div class="p-card" style="text-align:center; padding:16px 10px;">
-                                <div style="font-weight:800;">سورة الفاتحة</div>
-                                <div style="font-size:11px; color:var(--gold-light); margin:2px 0 12px;">مشاري العفاسي</div>
-                                <div style="display:flex; justify-content:center; gap:14px; align-items:center;">
-                                    <i class="fas fa-download"></i>
-                                    <span style="width:38px; height:38px; border-radius:50%; background:var(--emerald); color:#fff; display:flex; align-items:center; justify-content:center;"><i class="fas fa-play"></i></span>
-                                    <i class="fas fa-repeat"></i>
+                            <div style="font-size:12.5px; font-weight:800; color:var(--cyan);">الاستماع للقرآن (سورة الفاتحة)</div>
+
+                            <select id="demoReciterSel" class="p-select" onchange="changeDemoReciter()">
+                                <option value="afs">القارئ: مشاري راشد العفاسي</option>
+                                <option value="maher">القارئ: ماهر المعيقلي</option>
+                                <option value="yasser">القارئ: ياسر الدوسري</option>
+                                <option value="basit">القارئ: عبد الباسط عبد الصمد</option>
+                            </select>
+
+                            <div class="p-card" style="text-align:center; padding:15px 12px;">
+                                <div style="font-weight:800; font-size:15px;">سورة الفاتحة</div>
+                                <div style="font-size:11px; color:var(--cyan); margin:2px 0 10px;" id="reciterSubLabel">مشاري راشد العفاسي (حفص)</div>
+
+                                <input type="range" id="demoReciterSeek" min="0" max="100" value="0" style="width:100%; height:4px; accent-color:var(--cyan);" oninput="seekDemoReciter(this.value)">
+                                <div style="display:flex; justify-content:space-between; font-size:10px; opacity:0.75; direction:ltr; margin:3px 0 10px;">
+                                    <span id="demoRecDur">00:00</span>
+                                    <span id="demoRecCur">00:00</span>
                                 </div>
+
+                                <div style="display:flex; justify-content:center; gap:14px; align-items:center;">
+                                    <button class="p-mini-btn" onclick="toggleDemoRepeat()" id="demoRepeatBtn" title="تكرار"><i class="fas fa-repeat"></i></button>
+                                    <button onclick="toggleDemoReciterPlay()" style="width:44px; height:44px; border-radius:50%; border:none; background:var(--cyan); color:#fff; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                                        <i class="fas fa-play" id="demoRecPlayIco"></i>
+                                    </button>
+                                    <button class="p-mini-btn" onclick="goTab('mushaf')" title="عرض الآيات"><i class="fas fa-book-open"></i></button>
+                                </div>
+                            </div>
+                            <div style="font-size:10.5px; color:var(--sub); text-align:center;">
+                                في التطبيق الكامل: جميع الروايات وجميع القراء مع تنزيل السور MP3.
                             </div>
                         </div>
 
                         <!-- 5. الصلاة -->
                         <div class="p-view p-list" id="v-prayer">
-                            <div class="p-card active" style="display:flex; justify-content:space-between;"><span>العصر (القادمة)</span><span>16:04</span></div>
-                            <div class="p-card" style="display:flex; justify-content:space-between;"><span>الفجر</span><span>05:38</span></div>
+                            <div class="p-card active" style="display:flex; justify-content:space-between;"><span>الفجر (القادمة)</span><span>05:38</span></div>
                             <div class="p-card" style="display:flex; justify-content:space-between;"><span>الظهر</span><span>13:18</span></div>
+                            <div class="p-card" style="display:flex; justify-content:space-between;"><span>العصر</span><span>16:04</span></div>
                             <div class="p-card" style="display:flex; justify-content:space-between;"><span>المغرب</span><span>18:32</span></div>
                             <div class="p-card" style="display:flex; justify-content:space-between;"><span>العشاء</span><span>19:50</span></div>
                         </div>
@@ -617,72 +924,95 @@
                     </div>
                 </div>
 
-                <!-- يظهر للمستخدم بعد التجربة لتحويله للتحميل -->
                 <div class="after-try" id="afterTry">
-                    <span>أعجبك التطبيق؟</span>
-                    <button class="btn btn-gold btn-sm" onclick="startDirectDownload()">حمّله الآن</button>
+                    <span>أعجبتك التجربة؟</span>
+                    <button class="btn btn-primary btn-sm" onclick="startDirectDownload()">حمّل التطبيق الآن</button>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ما يحتويه التطبيق باختصار -->
-    <section class="contents-sec">
+    <!-- معرض صور التطبيق الأفقية -->
+    <section class="shots-sec" id="screenshots">
         <div class="container">
-            <h2 class="sec-title">محتويات التطبيق</h2>
+            <div class="sec-head">
+                <h2>لقطات حقيقية من داخل التطبيق</h2>
+                <p>اضغط على أي صورة لعرضها بملء الشاشة والتنقل بينها</p>
+            </div>
+
+            <div class="shots-track" id="shotsTrack"></div>
+        </div>
+    </section>
+
+    <!-- محتويات التطبيق -->
+    <section class="contents-sec" id="features">
+        <div class="container">
+            <div class="sec-head">
+                <h2>محتويات التطبيق</h2>
+                <p>كل ما تحتاجه يومياً في تطبيق واحد منظم وخفيف</p>
+            </div>
+
             <div class="contents-grid">
                 <div class="c-tile">
-                    <div class="c-ico"><i class="fas fa-circle-dot"></i></div>
+                    <div class="c-ico"><i class="fas fa-gem"></i></div>
                     <h3>السبحة الإلكترونية</h3>
-                    <span>تسبيح تفاعلي والعدّاد</span>
+                    <p>تسبيح واقعي بكرات ألماسية وصوت نقرة واضح وحفظ العدادات والدورات.</p>
                 </div>
                 <div class="c-tile">
                     <div class="c-ico"><i class="fas fa-book-open"></i></div>
                     <h3>حصن الأذكار</h3>
-                    <span>أذكار نبوية وإضافة أذكارك</span>
+                    <p>أذكار نبوية موثقة بفضلها مع إمكانية إضافة أذكارك الخاصة وحذفها.</p>
                 </div>
                 <div class="c-tile">
                     <div class="c-ico"><i class="fas fa-book-quran"></i></div>
                     <h3>المصحف الشريف</h3>
-                    <span>مصوّر وتفاعلي مع الأجزاء</span>
+                    <p>مصحف المدينة مصوّر وتفاعلي مع الأجزاء الـ 30، التكبير، والقراءة الليلية.</p>
                 </div>
                 <div class="c-tile">
                     <div class="c-ico"><i class="fas fa-mosque"></i></div>
                     <h3>المقرئ والصلاة</h3>
-                    <span>تلاوات وتحميل ومواقيت GPS</span>
+                    <p>تلاوات وتحميل السور MP3 لجميع القراء مع مواقيت الصلاة حسب موقعك GPS.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- التحميل وكيفية التثبيت -->
-    <section class="install-sec">
+    <!-- كيفية التحميل والتثبيت -->
+    <section class="install-sec" id="install">
         <div class="container">
             <div class="install-box">
                 <div>
-                    <h2 style="font-size:21px; font-weight:900; margin-bottom:6px;">التحميل والتثبيت</h2>
-                    <p style="font-size:13.5px; color:var(--sub); margin-bottom:16px;">ثبّت التطبيق على هاتفك الأندرويد في ثوانٍ.</p>
-                    <button class="btn btn-download" onclick="startDirectDownload()">
+                    <h2 style="font-size:23px; font-weight:900; margin-bottom:8px;">التحميل وكيفية التثبيت</h2>
+                    <p style="font-size:13.5px; color:var(--sub); margin-bottom:18px;">
+                        الإصدار 7.1 • الحجم 39.4 MB • مجاني ويعمل على جميع هواتف أندرويد (6.0 فأحدث).
+                    </p>
+                    <button class="btn btn-primary" onclick="startDirectDownload()">
                         <i class="fas fa-download"></i>
-                        <span>تنزيل الملف (APK)</span>
+                        <span>تنزيل تطبيق رفيق المؤمن (APK)</span>
                     </button>
                 </div>
 
-                <div class="steps-row">
-                    <div class="step-chip">
+                <div class="steps-list">
+                    <div class="step-row">
                         <div class="step-num">1</div>
-                        <strong>حمّل</strong>
-                        <span>اضغط زر التنزيل</span>
+                        <div>
+                            <strong>اضغط زر «تحميل التطبيق»</strong>
+                            <span>سيتم نقلك أو بدء تنزيل ملف التطبيق (APK) مباشرة إلى مجلد التنزيلات في هاتفك.</span>
+                        </div>
                     </div>
-                    <div class="step-chip">
+                    <div class="step-row">
                         <div class="step-num">2</div>
-                        <strong>افتح</strong>
-                        <span>ملف الـ APK</span>
+                        <div>
+                            <strong>افتح الملف بعد اكتمال التنزيل</strong>
+                            <span>إذا ظهر لك تنبيه الأمان في أندرويد، اختر «الإعدادات» ثم فعّل «السماح من هذا المصدر».</span>
+                        </div>
                     </div>
-                    <div class="step-chip">
+                    <div class="step-row">
                         <div class="step-num">3</div>
-                        <strong>ثبّت</strong>
-                        <span>وابدأ الاستخدام</span>
+                        <div>
+                            <strong>اضغط «تثبيت» وابدأ فوراً</strong>
+                            <span>بعد ثوانٍ سيظهر التطبيق على شاشة هاتفك، وافتحه بدون حاجة لتسجيل دخول.</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -690,41 +1020,84 @@
     </section>
 
     <footer>
-        <div class="container">رفيق المؤمن • 2026</div>
+        <div class="container">«فَاذْكُرُونِي أَذْكُرْكُمْ» • تطبيق رفيق المؤمن 2026</div>
     </footer>
+
+    <!-- عارض الصور الكامل بحركة FLIP وأزرار احترافية -->
+    <div class="lb-overlay" id="lbOverlay" onclick="onLightboxBgClick(event)">
+        <div class="lb-topbar">
+            <div class="lb-info-pill">
+                <span class="lb-counter" id="lbCounter">1 / 5</span>
+                <span id="lbTitle">السبحة الإلكترونية</span>
+            </div>
+            <button class="lb-close-btn" onclick="closeLightbox()" aria-label="إغلاق">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="lb-stage" id="lbStage">
+            <img id="lbImg" class="lb-img" alt="لقطة من التطبيق">
+        </div>
+
+        <div class="lb-nav-dock" onclick="event.stopPropagation()">
+            <button class="lb-arrow-btn" onclick="stepLightbox(-1)" aria-label="السابق"><i class="fas fa-chevron-right"></i></button>
+            <div class="lb-dots" id="lbDots"></div>
+            <button class="lb-arrow-btn" onclick="stepLightbox(1)" aria-label="التالي"><i class="fas fa-chevron-left"></i></button>
+        </div>
+    </div>
 
     <!-- نافذة بدء التنزيل -->
     <div class="dl-modal-bg" id="dlModal" onclick="if(event.target===this) closeDl()">
         <div class="dl-modal">
-            <div style="width:48px; height:48px; border-radius:50%; background:rgba(16,185,129,0.16); color:var(--emerald); font-size:21px; display:flex; align-items:center; justify-content:center; margin:0 auto 10px;">
+            <div style="width:52px; height:52px; border-radius:50%; background:rgba(var(--cyan-rgb),0.16); color:var(--cyan); font-size:22px; display:flex; align-items:center; justify-content:center; margin:0 auto 10px;">
                 <i class="fas fa-cloud-arrow-down"></i>
             </div>
-            <h3 style="font-size:17px; font-weight:900; margin-bottom:4px;">بدأ التحميل إلى جهازك</h3>
-            <p style="font-size:12.5px; color:var(--sub); margin-bottom:14px;">بعد اكتمال التنزيل، افتح الملف واضغط «تثبيت».</p>
+            <h3 style="font-size:17px; font-weight:900; margin-bottom:6px;">جاري تحميل التطبيق</h3>
+            <p style="font-size:12.5px; color:var(--sub); margin-bottom:16px;">
+                عند انتهاء تنزيل ملف <strong>رَفِيقُ الْمُؤْمِن.apk</strong>، افتحه واضغط «تثبيت» (واسمح بالتثبيت من هذا المصدر إذا طلب الهاتف ذلك).
+            </p>
             <div style="display:flex; gap:8px;">
-                <a id="dlRetry" href="#" download class="btn btn-download btn-sm" style="flex:1;">إعادة التنزيل</a>
+                <a id="dlRetry" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1;">فتح رابط التحميل</a>
                 <button class="btn btn-sm" style="background:var(--card); color:var(--text); border:1px solid var(--border);" onclick="closeDl()">إغلاق</button>
             </div>
         </div>
     </div>
 
+    <audio id="demoMushafAudio" preload="none"></audio>
+    <audio id="demoReciterAudio" preload="none"></audio>
+
     <script>
-        /* ضع رابط أو اسم ملف الـ APK الخاص بك هنا */
+        /* =========================================================
+           1. إعدادات التحميل وصور التطبيق الـ 5 (ضع روابط الصور الـ 5 هنا)
+           ========================================================= */
         const APP_CONFIG = {
             apkUrl: "https://www.mediafire.com/file/ontdm9uc5dhwwwi/رَفِيقُ+الْمُؤْمِن.apk/file",
             fileName: "Rafiq-AlMumin-v7.1.apk"
         };
 
+        // ضع هنا روابط الصور الـ 5 المرفوعة (مثلاً على ibb.co) أو مسارها في مجلد screenshots
+        const APP_SCREENSHOTS = [
+            { title: "السبحة الإلكترونية", src: "screenshots/1.jpg" },
+            { title: "قائمة الأذكار والتسبيح", src: "screenshots/2.jpg" },
+            { title: "المصحف الشريف والأجزاء", src: "screenshots/3.jpg" },
+            { title: "الاستماع للقرآن (المقرئ)", src: "screenshots/4.jpg" },
+            { title: "مواقيت الصلاة ", src: "screenshots/5.jpg" }
+        ];
+
         function startDirectDownload() {
             const modal = document.getElementById('dlModal');
             const retry = document.getElementById('dlRetry');
             retry.href = APP_CONFIG.apkUrl;
-            retry.setAttribute('download', APP_CONFIG.fileName);
             modal.classList.add('open');
 
             const a = document.createElement('a');
             a.href = APP_CONFIG.apkUrl;
-            a.setAttribute('download', APP_CONFIG.fileName);
+            if (APP_CONFIG.apkUrl.toLowerCase().endsWith('.apk')) {
+                a.setAttribute('download', APP_CONFIG.fileName);
+            } else {
+                a.target = '_blank';
+                a.rel = 'noopener';
+            }
             a.style.display = 'none';
             document.body.appendChild(a);
             a.click();
@@ -735,12 +1108,347 @@
             document.getElementById('dlModal').classList.remove('open');
         }
 
-        /* منطق التجربة الحية داخل الهاتف */
+        /* =========================================================
+           2. معرض الصور الأفقي + حركة التكبير والإرجاع الناعمة (FLIP)
+           ========================================== */
+        let lbIdx = 0;
+        let lbOpen = false;
+        let lbClosing = false;
+
+        function renderScreenshotsGallery() {
+            const track = document.getElementById('shotsTrack');
+            const dots = document.getElementById('lbDots');
+            track.innerHTML = '';
+            dots.innerHTML = '';
+
+            APP_SCREENSHOTS.forEach((shot, i) => {
+                const card = document.createElement('div');
+                card.className = 'shot-card';
+                card.dataset.index = i;
+                card.onclick = () => openLightbox(i);
+
+                card.innerHTML = `
+                    <div class="shot-thumb-box">
+                        <img src="${shot.src}" alt="${shot.title}" loading="lazy" onerror="this.src='https://i.ibb.co/HpYwfkyy/file-000000009bf881f481e0265eb46fb290.png'; this.style.objectFit='contain'; this.style.padding='24px';">
+                        <span class="shot-zoom-hint"><i class="fas fa-expand"></i></span>
+                    </div>
+                    <div class="shot-label">${shot.title}</div>
+                `;
+                track.appendChild(card);
+
+                const dot = document.createElement('span');
+                dot.className = 'lb-dot';
+                dot.onclick = () => jumpLightbox(i);
+                dots.appendChild(dot);
+            });
+        }
+
+        function updateLightboxMeta() {
+            document.getElementById('lbCounter').textContent = `${lbIdx + 1} / ${APP_SCREENSHOTS.length}`;
+            document.getElementById('lbTitle').textContent = APP_SCREENSHOTS[lbIdx].title;
+            document.querySelectorAll('.lb-dot').forEach((d, idx) => d.classList.toggle('active', idx === lbIdx));
+        }
+
+        function getThumbImg(index) {
+            return document.querySelector(`.shot-card[data-index="${index}"] img`);
+        }
+
+        function openLightbox(index) {
+            if (lbOpen || lbClosing) return;
+            lbIdx = index;
+            lbOpen = true;
+            document.body.style.overflow = 'hidden';
+
+            const overlay = document.getElementById('lbOverlay');
+            const lbImg = document.getElementById('lbImg');
+            const thumb = getThumbImg(index);
+            const first = thumb ? thumb.getBoundingClientRect() : null;
+
+            lbImg.style.transition = 'none';
+            lbImg.style.transform = 'none';
+            lbImg.style.opacity = '0';
+            lbImg.src = thumb ? thumb.src : APP_SCREENSHOTS[index].src;
+            updateLightboxMeta();
+
+            overlay.classList.add('open');
+
+            requestAnimationFrame(() => {
+                const last = lbImg.getBoundingClientRect();
+                if (first && last.width > 10 && last.height > 10) {
+                    const dx = (first.left + first.width / 2) - (last.left + last.width / 2);
+                    const dy = (first.top + first.height / 2) - (last.top + last.height / 2);
+                    const sx = first.width / last.width;
+                    const sy = first.height / last.height;
+
+                    lbImg.style.borderRadius = '22px';
+                    lbImg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+                    lbImg.style.opacity = '1';
+                    if (thumb) thumb.style.opacity = '0';
+
+                    void lbImg.offsetWidth;
+                    lbImg.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.44s ease';
+                    lbImg.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+                    lbImg.style.borderRadius = '20px';
+                } else {
+                    lbImg.style.transform = 'scale(0.85)';
+                    lbImg.style.opacity = '1';
+                    void lbImg.offsetWidth;
+                    lbImg.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+                    lbImg.style.transform = 'scale(1)';
+                }
+                overlay.classList.add('active');
+            });
+        }
+
+        function closeLightbox() {
+            if (!lbOpen || lbClosing) return;
+            lbClosing = true;
+
+            const overlay = document.getElementById('lbOverlay');
+            const lbImg = document.getElementById('lbImg');
+            document.querySelectorAll('.shot-card img').forEach(im => im.style.opacity = '1');
+
+            const thumb = getThumbImg(lbIdx);
+            if (thumb) thumb.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'center' });
+
+            requestAnimationFrame(() => {
+                lbImg.style.transition = 'none';
+                lbImg.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+                const last = lbImg.getBoundingClientRect();
+                const target = thumb ? thumb.getBoundingClientRect() : null;
+
+                overlay.classList.remove('active');
+
+                if (target && last.width > 10 && target.width > 10) {
+                    const dx = (target.left + target.width / 2) - (last.left + last.width / 2);
+                    const dy = (target.top + target.height / 2) - (last.top + last.height / 2);
+                    const sx = target.width / last.width;
+                    const sy = target.height / last.height;
+
+                    void lbImg.offsetWidth;
+                    lbImg.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease 0.2s, border-radius 0.38s ease';
+                    lbImg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+                    lbImg.style.borderRadius = '24px';
+                    lbImg.style.opacity = '0';
+                } else {
+                    lbImg.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
+                    lbImg.style.transform = 'scale(0.86)';
+                    lbImg.style.opacity = '0';
+                }
+
+                setTimeout(() => {
+                    overlay.classList.remove('open');
+                    lbImg.style.transform = 'none';
+                    lbImg.style.opacity = '1';
+                    document.body.style.overflow = '';
+                    lbOpen = false;
+                    lbClosing = false;
+                }, 400);
+            });
+        }
+
+        function jumpLightbox(newIndex) {
+            if (!lbOpen || lbClosing || newIndex === lbIdx) return;
+            const dir = newIndex > lbIdx ? -1 : 1;
+            const lbImg = document.getElementById('lbImg');
+
+            document.querySelectorAll('.shot-card img').forEach(im => im.style.opacity = '1');
+            lbIdx = (newIndex + APP_SCREENSHOTS.length) % APP_SCREENSHOTS.length;
+            const thumb = getThumbImg(lbIdx);
+            if (thumb) thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+            lbImg.style.transition = 'transform 0.16s ease, opacity 0.16s ease';
+            lbImg.style.transform = `translate3d(${dir * 30}px, 0, 0) scale(0.96)`;
+            lbImg.style.opacity = '0';
+
+            setTimeout(() => {
+                lbImg.src = thumb ? thumb.src : APP_SCREENSHOTS[lbIdx].src;
+                updateLightboxMeta();
+                lbImg.style.transition = 'none';
+                lbImg.style.transform = `translate3d(${-dir * 30}px, 0, 0) scale(0.96)`;
+                void lbImg.offsetWidth;
+                lbImg.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+                lbImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                lbImg.style.opacity = '1';
+            }, 150);
+        }
+
+        function stepLightbox(delta) {
+            jumpLightbox((lbIdx + delta + APP_SCREENSHOTS.length) % APP_SCREENSHOTS.length);
+        }
+
+        function onLightboxBgClick(e) {
+            if (e.target.id === 'lbOverlay' || e.target.id === 'lbStage') closeLightbox();
+        }
+
+        // دعم الكيبورد والسحب بالإصبع داخل العارض
+        document.addEventListener('keydown', (e) => {
+            if (!lbOpen) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') stepLightbox(1);
+            if (e.key === 'ArrowRight') stepLightbox(-1);
+        });
+
+        (function setupLightboxSwipe() {
+            const stage = document.getElementById('lbStage');
+            let sx = 0, sy = 0;
+            stage.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+            }, { passive: true });
+            stage.addEventListener('touchend', e => {
+                if (e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                    stepLightbox(dx > 0 ? -1 : 1);
+                } else if (dy > 85 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+                    closeLightbox();
+                }
+            }, { passive: true });
+        })();
+
+        renderScreenshotsGallery();
+
+        /* =========================================================
+           3. تلاوة سورة الفاتحة الحقيقية داخل المصحف والمقرئ في المحاكي
+           ========================================================= */
+        const FATIHA_VERSES = [
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+            "الرَّحْمَٰنِ الرَّحِيمِ",
+            "مَالِكِ يَوْمِ الدِّينِ",
+            "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+            "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+            "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"
+        ];
+        const AR_NUMS = ['١','٢','٣','٤','٥','٦','٧'];
+
+        const mAudio = document.getElementById('demoMushafAudio');
+        const rAudio = document.getElementById('demoReciterAudio');
+        let activeAyahIdx = 0;
+        let reciterRepeat = false;
+
+        function renderFatihaMushaf() {
+            const box = document.getElementById('fatihaVersesContainer');
+            box.innerHTML = '';
+            FATIHA_VERSES.forEach((txt, i) => {
+                const sp = document.createElement('span');
+                sp.className = `m-ayah ${i === activeAyahIdx ? 'playing' : ''}`;
+                sp.id = `f_ayah_${i}`;
+                sp.innerHTML = `${txt} <span class="m-ayah-num">﴿${AR_NUMS[i]}﴾</span> `;
+                sp.onclick = () => playFatihaAyah(i, true);
+                box.appendChild(sp);
+            });
+        }
+
+        function playFatihaAyah(idx, shouldPlay = true) {
+            activeAyahIdx = idx;
+            document.querySelectorAll('.m-ayah').forEach((el, i) => el.classList.toggle('playing', i === idx));
+            document.getElementById('mushafNowTitle').textContent = `سورة الفاتحة • الآية ${idx + 1}`;
+            if (!rAudio.paused) rAudio.pause();
+
+            const url = `https://everyayah.com/data/Alafasy_128kbps/00100${idx + 1}.mp3`;
+            if (mAudio.getAttribute('src') !== url) {
+                mAudio.src = url;
+            }
+            if (shouldPlay) mAudio.play().catch(() => {});
+            updateMushafPlayBtn();
+        }
+
+        function toggleFatihaMushaf() {
+            if (!mAudio.getAttribute('src')) return playFatihaAyah(activeAyahIdx, true);
+            if (!rAudio.paused) rAudio.pause();
+            if (mAudio.paused) mAudio.play().catch(() => {});
+            else mAudio.pause();
+            updateMushafPlayBtn();
+        }
+
+        function updateMushafPlayBtn() {
+            const playing = Boolean(mAudio.getAttribute('src')) && !mAudio.paused && !mAudio.ended;
+            document.getElementById('mushafPlayIco').className = playing ? 'fas fa-pause' : 'fas fa-play';
+        }
+
+        mAudio.addEventListener('play', updateMushafPlayBtn);
+        mAudio.addEventListener('pause', updateMushafPlayBtn);
+        mAudio.addEventListener('ended', () => {
+            if (activeAyahIdx + 1 < FATIHA_VERSES.length) {
+                playFatihaAyah(activeAyahIdx + 1, true);
+            } else {
+                activeAyahIdx = 0;
+                updateMushafPlayBtn();
+            }
+        });
+
+        // مشغّل المقرئ (تشغيل سورة الفاتحة كاملة)
+        const RECITERS_URLS = {
+            afs:    { name: 'مشاري راشد العفاسي (حفص)', url: 'https://server8.mp3quran.net/afs/001.mp3' },
+            maher:  { name: 'ماهر المعيقلي (حفص)', url: 'https://server12.mp3quran.net/maher/001.mp3' },
+            yasser: { name: 'ياسر الدوسري (حفص)', url: 'https://server11.mp3quran.net/yasser/001.mp3' },
+            basit:  { name: 'عبد الباسط عبد الصمد (حفص)', url: 'https://server7.mp3quran.net/basit/001.mp3' }
+        };
+
+        function fmtSec(s) {
+            if (!isFinite(s) || s < 0) return '00:00';
+            return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+        }
+
+        function changeDemoReciter() {
+            const key = document.getElementById('demoReciterSel').value;
+            const rec = RECITERS_URLS[key];
+            document.getElementById('reciterSubLabel').textContent = rec.name;
+            if (!mAudio.paused) mAudio.pause();
+            rAudio.src = rec.url;
+            rAudio.play().catch(() => {});
+            updateReciterPlayBtn();
+        }
+
+        function toggleDemoReciterPlay() {
+            const key = document.getElementById('demoReciterSel').value;
+            if (!rAudio.getAttribute('src')) rAudio.src = RECITERS_URLS[key].url;
+            if (!mAudio.paused) mAudio.pause();
+            if (rAudio.paused) rAudio.play().catch(() => {});
+            else rAudio.pause();
+            updateReciterPlayBtn();
+        }
+
+        function seekDemoReciter(val) {
+            if (isFinite(rAudio.duration) && rAudio.duration > 0) {
+                rAudio.currentTime = (val / 100) * rAudio.duration;
+            }
+        }
+
+        function toggleDemoRepeat() {
+            reciterRepeat = !reciterRepeat;
+            document.getElementById('demoRepeatBtn').style.color = reciterRepeat ? 'var(--cyan)' : '';
+        }
+
+        function updateReciterPlayBtn() {
+            const playing = Boolean(rAudio.getAttribute('src')) && !rAudio.paused && !rAudio.ended;
+            document.getElementById('demoRecPlayIco').className = playing ? 'fas fa-pause' : 'fas fa-play';
+        }
+
+        rAudio.addEventListener('play', updateReciterPlayBtn);
+        rAudio.addEventListener('pause', updateReciterPlayBtn);
+        rAudio.addEventListener('timeupdate', () => {
+            const c = rAudio.currentTime || 0, d = isFinite(rAudio.duration) ? rAudio.duration : 0;
+            if (d > 0) document.getElementById('demoReciterSeek').value = (c / d) * 100;
+            document.getElementById('demoRecCur').textContent = fmtSec(c);
+            document.getElementById('demoRecDur').textContent = fmtSec(d);
+        });
+        rAudio.addEventListener('ended', () => {
+            if (reciterRepeat) { rAudio.currentTime = 0; rAudio.play().catch(() => {}); }
+            else updateReciterPlayBtn();
+        });
+
+        renderFatihaMushaf();
+
+        /* =========================================================
+           4. منطق السبحة التفاعلية والأذكار داخل المحاكي
+           ========================================================= */
         const DHIKRS = [
             { cat: 'تسابيح نبوية', text: 'سُبْحَانَ اللَّهِ' },
             { cat: 'تسابيح نبوية', text: 'الْحَمْدُ لِلَّهِ' },
-            { cat: 'الاستغفار', text: 'أَسْتَغْفِرُ اللَّهَ' },
-            { cat: 'الصلاة على النبي ﷺ', text: 'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ...' }
+            { cat: 'الاستغفار', text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ' },
+            { cat: 'الصلاة على النبي ﷺ', text: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' }
         ];
 
         let idx = 0, cnt = 0, cyc = 0, tot = 0, snd = true, light = false;
@@ -761,6 +1469,7 @@
         function syncUI() {
             document.getElementById('dCat').textContent = DHIKRS[idx].cat;
             document.getElementById('dText').textContent = DHIKRS[idx].text;
+            document.getElementById('dTopSub').textContent = `${DHIKRS[idx].cat} (${cnt}/33)`;
             document.getElementById('dNum').textContent = cnt;
             document.getElementById('dCyc').textContent = cyc;
             document.getElementById('dTot').textContent = tot;
@@ -791,7 +1500,7 @@
         function ensureAudio() {
             if (!aCtx) {
                 aCtx = new (window.AudioContext || window.webkitAudioContext)();
-                aBus = aCtx.createGain(); aBus.gain.value = 1.2; aBus.connect(aCtx.destination);
+                aBus = aCtx.createGain(); aBus.gain.value = 1.3; aBus.connect(aCtx.destination);
             }
             if (!nBuf) {
                 const len = Math.floor(aCtx.sampleRate * 0.08);
@@ -805,13 +1514,13 @@
         function hit(t, v, s = 1) {
             const ns = aCtx.createBufferSource(); ns.buffer = nBuf;
             const bp = aCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600 * s; bp.Q.value = 2;
-            const ng = aCtx.createGain(); ng.gain.setValueAtTime(v * 0.85, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+            const ng = aCtx.createGain(); ng.gain.setValueAtTime(v * 0.9, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
             ns.connect(bp); bp.connect(ng); ng.connect(aBus); ns.start(t); ns.stop(t + 0.025);
 
             const o = aCtx.createOscillator(), g = aCtx.createGain();
-            o.type = 'sine'; o.frequency.setValueAtTime(1750 * s, t); o.frequency.exponentialRampToValueAtTime(980 * s, t + 0.038);
-            g.gain.setValueAtTime(v * 0.65, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.042);
-            o.connect(g); g.connect(aBus); o.start(t); o.stop(t + 0.045);
+            o.type = 'sine'; o.frequency.setValueAtTime(1750 * s, t); o.frequency.exponentialRampToValueAtTime(980 * s, t + 0.04);
+            g.gain.setValueAtTime(v * 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.044);
+            o.connect(g); g.connect(aBus); o.start(t); o.stop(t + 0.048);
         }
 
         function playClack() {
@@ -819,9 +1528,9 @@
             try {
                 const run = () => {
                     const t0 = aCtx.currentTime;
-                    hit(t0, 0.2, 1.15);
-                    hit(t0 + 0.11, 0.45, 1.0);
-                    hit(t0 + 0.136, 0.16, 0.88);
+                    hit(t0, 0.22, 1.15);
+                    hit(t0 + 0.11, 0.5, 1.0);
+                    hit(t0 + 0.136, 0.18, 0.88);
                 };
                 if (!aCtx || aCtx.state === 'suspended') ensureAudio().then(run);
                 else { ensureAudio(); run(); }
